@@ -1,10 +1,11 @@
 import { forwardRef, useEffect, useRef } from 'react';
 
-export default forwardRef(function TextInput({ type = 'text', className = '', isFocused = false, ...props }, ref) {
+export default forwardRef(function TextInput({ type = 'text', className = '', isFocused = false, ...props }: any, ref) {
     const input = ref ? ref : useRef();
 
     useEffect(() => {
         if (isFocused) {
+            // @ts-ignore
             input.current.focus();
         }
     }, []);

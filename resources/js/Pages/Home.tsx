@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react'
 import Guest from '@layouts/GuestLayout'
+import { useEffect, useLayoutEffect } from 'react';
 
 function Home() {
   return (

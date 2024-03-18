@@ -1,4 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Gasoek+One&family=Poppins:wght@400;500&display=swap');
+ 
+@import "datatables.net-bs5/css/dataTables.bootstrap5.min.css";
+@import "datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css";
+@import 'datatables.net-select-bs5/css/select.bootstrap5.css';
 
 @tailwind base;
 @tailwind components;
@@ -26,5 +30,9 @@
   }
 
   .active-turn {
-    @apply bg-yellow-700 text-white;
+    @apply bg-yellow-700 text-white border-yellow-700 
+  }
+
+  canvas {
+    z-index: 999 !important;
   }

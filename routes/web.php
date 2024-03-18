@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuizController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -16,23 +17,33 @@ use Inertia\Inertia;
 |
 */
 
-Route::get('/', function () {
-    return Inertia::render('Home', [
-        // 'canLogin' => Route::has('login'),
-        // 'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
+Route::middleware(['auth'])->group(function () {
+    Route::get('/', function () {
+        return Inertia::render('Home', [
+            // 'canLogin' => Route::has('login'),
+            // 'canRegister' => Route::has('register'),
+            'laravelVersion' => Application::VERSION,
+            'phpVersion' => PHP_VERSION,
+        ]);
+    });
+
+    Route::get('/quiz', function () {
+        return Inertia::render('Quiz');
+    })->middleware(['auth', 'verified'])->name('quiz');
+
+    Route::get('/admin', function () {
+        return Inertia::render('Quiz');
+    })->middleware(['auth', 'verified'])->name('quiz');
+
+
+    Route::prefix('admin')->group(function () {
+        Route::get('/dashboard', [QuizController::class, 'index'])->name('admin.dashboard');
+
+        Route::get('/questions', [QuizController::class, 'questions'])->name('admin.questions');
+        Route::get('/rounds', [QuizController::class, 'rounds'])->name('admin.rounds');
+
+    });
 });
-
-Route::get('/quiz', function () {
-    return Inertia::render('Quiz');
-})->name('quiz');
-
-
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

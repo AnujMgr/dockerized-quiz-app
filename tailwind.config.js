@@ -7,7 +7,9 @@ module.exports = {
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
         './resources/js/Pages/**/*.{js,ts,jsx,tsx}',
-        './resources/js/Components/**/*.{js,ts,jsx,tsx}'
+        './resources/js/Components/**/*.{js,ts,jsx,tsx}',
+        './resources/js/Layouts/**/*.{js,ts,jsx,tsx}'
+
     ],
     plugins: [require('@tailwindcss/forms')],
-};
+}; 
