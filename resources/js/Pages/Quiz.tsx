@@ -13,8 +13,8 @@ import RoundOver from '@components/RoundOver';
 import ShowAnswer from '@components/ShowAnswer';
 import AnswerResult from '@components/AnswerResult';
 
-export default function Quiz() {
-    // Constants
+export default function Quiz({ data }: { data: QuestionT[] }) {
+    const questions = data;
     const ROUND_TIME = 60;
     const POINT = 10;
     const ALPHABET = ['A', 'B', 'C', 'D', 'E', 'F']
@@ -64,314 +64,9 @@ export default function Quiz() {
         history: []
     })
 
-    const questions = [
-        {
-            round: 1,
-            type: 'multiple_choice',
-            round_name: 'Geography Round',
-            round_description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-            questions: [
-                {
-                    question: 'What is the caiptal of Nigeria',
-                    options: ['Lagos', 'Abuja', 'Kano', 'Ibadan', 'Kaduna'],
-                    answer: 'Abuja'
-                },
-                {
-                    question: 'What is the capital of Nepal?',
-                    options: ['Kathmandu', 'Biratnagar', 'Pokhara', 'Lalitpur', 'Bharatpur'],
-                    answer: 'Kathmandu'
-                },
-                {
-                    question: 'What is the capital of India?',
-                    options: ['Mumbai', 'New Delhi', 'Kolkata', 'Chennai', 'Bangalore'],
-                    answer: 'New Delhi'
-                },
-                {
-                    question: 'What is the capital of Pakistan?',
-                    options: ['Karachi', 'Lahore', 'Islamabad', 'Faisalabad', 'Rawalpindi'],
-                    answer: 'Islamabad'
-                },
-                {
-                    question: 'What is the capital of China?',
-                    options: ['Shanghai', 'Beijing', 'Chongqing', 'Tianjin', 'Guangzhou'],
-                    answer: 'Beijing'
-                },
-                {
-                    question: 'What is the capital of Japan?',
-                    options: ['Tokyo', 'Yokohama', 'Osaka', 'Nagoya', 'Sapporo'],
-                    answer: 'Tokyo'
-                },
-                {
-                    question: 'What is the capital of South Korea?',
-                    options: ['Seoul', 'Busan', 'Incheon', 'Daegu', 'Daejeon'],
-                    answer: 'Seoul'
-                },
-                {
-                    question: 'What is the capital of Thailand?',
-                    options: ['Bangkok', 'Nonthaburi', 'Nakhon Ratchasima', 'Chiang Mai', 'Hat Yai'],
-                    answer: 'Bangkok'
-                }
-            ]
-        },
-        {
-            round: 2,
-            type: 'multiple_choice',
-            round_name: 'Physics Round',
-            round_description: 'In physics, the term "force" refers to a push or pull on an object. It is a vector quantity, which means it has both magnitude and direction. The unit of force in the International System of Units (SI) is the newton (N).',
-            questions: [
-                {
-                    question: 'If gravity on Earth suddenly became 10 times stronger, what would happen to your weight?',
-                    options: ['It would increase', 'It would decrease', 'It would remain the same', 'It would fluctuate', 'It would be zero'],
-                    answer: 'It would increase'
-                },
-                {
-                    question: 'What is the unit of measurement for force?',
-                    options: ['Newton', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Newton'
-                },
-                {
-                    question: 'What is the unit of measurement for energy?',
-                    options: ['Newton', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Joule'
-                },
-                {
-                    question: 'What is the unit of measurement for power?',
-                    options: ['Newton', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Watt'
-                },
-                {
-                    question: 'What is the unit of measurement for electric charge?',
-                    options: ['Newton', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Coulomb'
-                },
-                {
-                    question: 'What is the unit of measurement for electric current?',
-                    options: ['Ampere', 'Joule', 'Watt', 'Coulomb', 'Volt'],
-                    answer: 'Ampere'
-                },
-                {
-                    question: 'What is the unit of measurement for voltage?',
-                    options: ['Volt', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Volt'
-                },
-                {
-                    question: 'What is the unit of measurement for resistance?',
-                    options: ['Ohm', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Ohm'
-                }
-            ]
-        },
-        {
-            round: 3,
-            round_name: 'Geography Round',
-            type: 'multiple_choice',
-            round_description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-            questions: [
-                {
-                    question: 'What is the caiptal of Nigeria',
-                    options: ['Lagos', 'Abuja', 'Kano', 'Ibadan', 'Kaduna'],
-                    answer: 'Abuja'
-                },
-                {
-                    question: 'What is the capital of Nepal?',
-                    options: ['Kathmandu', 'Biratnagar', 'Pokhara', 'Lalitpur', 'Bharatpur'],
-                    answer: 'Kathmandu'
-                },
-                {
-                    question: 'What is the capital of India?',
-                    options: ['Mumbai', 'New Delhi', 'Kolkata', 'Chennai', 'Bangalore'],
-                    answer: 'New Delhi'
-                },
-                {
-                    question: 'What is the capital of Pakistan?',
-                    options: ['Karachi', 'Lahore', 'Islamabad', 'Faisalabad', 'Rawalpindi'],
-                    answer: 'Islamabad'
-                },
-                {
-                    question: 'What is the capital of China?',
-                    options: ['Shanghai', 'Beijing', 'Chongqing', 'Tianjin', 'Guangzhou'],
-                    answer: 'Beijing'
-                },
-                {
-                    question: 'What is the capital of Japan?',
-                    options: ['Tokyo', 'Yokohama', 'Osaka', 'Nagoya', 'Sapporo'],
-                    answer: 'Tokyo'
-                },
-                {
-                    question: 'What is the capital of South Korea?',
-                    options: ['Seoul', 'Busan', 'Incheon', 'Daegu', 'Daejeon'],
-                    answer: 'Seoul'
-                },
-                {
-                    question: 'What is the capital of Thailand?',
-                    options: ['Bangkok', 'Nonthaburi', 'Nakhon Ratchasima', 'Chiang Mai', 'Hat Yai'],
-                    answer: 'Bangkok'
-                }
-            ]
-        },
-        {
-            round: 4,
-            type: 'multiple_choice',
-            round_name: 'Physics Round',
-            round_description: 'In physics, the term "force" refers to a push or pull on an object. It is a vector quantity, which means it has both magnitude and direction. The unit of force in the International System of Units (SI) is the newton (N).',
-            questions: [
-                {
-                    question: 'If gravity on Earth suddenly became 10 times stronger, what would happen to your weight?',
-                    options: ['It would increase', 'It would decrease', 'It would remain the same', 'It would fluctuate', 'It would be zero'],
-                    answer: 'It would increase'
-                },
-                {
-                    question: 'What is the unit of measurement for force?',
-                    options: ['Newton', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Newton'
-                },
-                {
-                    question: 'What is the unit of measurement for energy?',
-                    options: ['Newton', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Joule'
-                },
-                {
-                    question: 'What is the unit of measurement for power?',
-                    options: ['Newton', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Watt'
-                },
-                {
-                    question: 'What is the unit of measurement for electric charge?',
-                    options: ['Newton', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Coulomb'
-                },
-                {
-                    question: 'What is the unit of measurement for electric current?',
-                    options: ['Ampere', 'Joule', 'Watt', 'Coulomb', 'Volt'],
-                    answer: 'Ampere'
-                },
-                {
-                    question: 'What is the unit of measurement for voltage?',
-                    options: ['Volt', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Volt'
-                },
-                {
-                    question: 'What is the unit of measurement for resistance?',
-                    options: ['Ohm', 'Joule', 'Watt', 'Coulomb', 'Ampere'],
-                    answer: 'Ohm'
-                }
-            ]
-        },
-        {
-            round: 5,
-            type: 'rapid_fire',
-            round_name: 'Rapid Fire Round',
-            round_description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-            questions: [
-                {
-                    question: 'What is the caiptal of Nigeria',
-                    options: ['Lagos', 'Abuja', 'Kano', 'Ibadan', 'Kaduna'],
-                    answer: 'Abuja'
-                },
-                {
-                    question: 'What is the capital of Nepal?',
-                    options: ['Kathmandu', 'Biratnagar', 'Pokhara', 'Lalitpur', 'Bharatpur'],
-                    answer: 'Kathmandu'
-                },
-                {
-                    question: 'What is the capital of India?',
-                    options: ['Mumbai', 'New Delhi', 'Kolkata', 'Chennai', 'Bangalore'],
-                    answer: 'New Delhi'
-                },
-                {
-                    question: 'What is the capital of Pakistan?',
-                    options: ['Karachi', 'Lahore', 'Islamabad', 'Faisalabad', 'Rawalpindi'],
-                    answer: 'Islamabad'
-                },
-                {
-                    question: 'What is the capital of China?',
-                    options: ['Shanghai', 'Beijing', 'Chongqing', 'Tianjin', 'Guangzhou'],
-                    answer: 'Beijing'
-                },
-
-                {
-                    question: 'What is the capital of Japan?',
-                    options: ['Tokyo', 'Yokohama', 'Osaka', 'Nagoya', 'Sapporo'],
-                    answer: 'Tokyo'
-                },
-                {
-                    question: 'What is the capital of South Korea?',
-                    options: ['Seoul', 'Busan', 'Incheon', 'Daegu', 'Daejeon'],
-                    answer: 'Seoul'
-                },
-                {
-                    question: 'What is the capital of Thailand?',
-                    options: ['Bangkok', 'Nonthaburi', 'Nakhon Ratchasima', 'Chiang Mai', 'Hat Yai'],
-                    answer: 'Bangkok'
-                },
-                {
-                    question: 'What is the capital of Vietnam?',
-                    options: ['Ho Chi Minh City', 'Hanoi', 'Haiphong', 'Da Nang', 'Biên Hòa'],
-                    answer: 'Hanoi'
-                },
-                {
-                    question: 'What is the capital of Indonesia?',
-                    options: ['Jakarta', 'Surabaya', 'Medan', 'Bandung', 'Bekasi'],
-                    answer: 'Jakarta'
-                },
-
-                {
-                    question: 'What is the caiptal of Nigeria',
-                    options: ['Lagos', 'Abuja', 'Kano', 'Ibadan', 'Kaduna'],
-                    answer: 'Abuja'
-                },
-                {
-                    question: 'What is the capital of Nepal?',
-                    options: ['Kathmandu', 'Biratnagar', 'Pokhara', 'Lalitpur', 'Bharatpur'],
-                    answer: 'Kathmandu'
-                },
-                {
-                    question: 'What is the capital of India?',
-                    options: ['Mumbai', 'New Delhi', 'Kolkata', 'Chennai', 'Bangalore'],
-                    answer: 'New Delhi'
-                },
-                {
-                    question: 'What is the capital of Pakistan?',
-                    options: ['Karachi', 'Lahore', 'Islamabad', 'Faisalabad', 'Rawalpindi'],
-                    answer: 'Islamabad'
-                },
-                {
-                    question: 'What is the capital of China?',
-                    options: ['Shanghai', 'Beijing', 'Chongqing', 'Tianjin', 'Guangzhou'],
-                    answer: 'Beijing'
-                },
-
-                {
-                    question: 'What is the capital of Japan?',
-                    options: ['Tokyo', 'Yokohama', 'Osaka', 'Nagoya', 'Sapporo'],
-                    answer: 'Tokyo'
-                },
-                {
-                    question: 'What is the capital of South Korea?',
-                    options: ['Seoul', 'Busan', 'Incheon', 'Daegu', 'Daejeon'],
-                    answer: 'Seoul'
-                },
-                {
-                    question: 'What is the capital of Thailand?',
-                    options: ['Bangkok', 'Nonthaburi', 'Nakhon Ratchasima', 'Chiang Mai', 'Hat Yai'],
-                    answer: 'Bangkok'
-                },
-                {
-                    question: 'What is the capital of Vietnam?',
-                    options: ['Ho Chi Minh City', 'Hanoi', 'Haiphong', 'Da Nang', 'Biên Hòa'],
-                    answer: 'Hanoi'
-                },
-                {
-                    question: 'What is the capital of Indonesia?',
-                    options: ['Jakarta', 'Surabaya', 'Medan', 'Bandung', 'Bekasi'],
-                    answer: 'Jakarta'
-                }
-            ]
-        }
-    ]
 
     const handleAnswer = (answer: string) => {
-        if (gameState.round == 5) {
+        if (getRoundType() == 'rapid_fire') {
             setRapidCount(rapidCount + 1);
             if (gameState.current_question !== 20) {
                 if (answer == getCurrentQuestion().answer) {
@@ -382,7 +77,7 @@ export default function Quiz() {
                 }
             }
 
-            if (gameState.round == 5 && (gameState.current_question == 5 || gameState.current_question == 10 || gameState.current_question == 15 || gameState.current_question == 20)) {
+            if (getRoundType() == 'rapid_fire' && (gameState.current_question == 5 || gameState.current_question == 10 || gameState.current_question == 15 || gameState.current_question == 20)) {
                 setModal({ ...DEFAULT_MODAL_STATE, open: true, next_rapid_round: true });
             }
             return;
@@ -399,11 +94,12 @@ export default function Quiz() {
     const handle = useFullScreenHandle();
 
     const handleNextQuestion = () => {
-        if (gameState.current_question == 8 && gameState.round !== 5) {
+        console.log(gameState.current_question, getCurrentRoundTotalQuestions());
+        if (gameState.current_question == getCurrentRoundTotalQuestions() && getRoundType() !== 'rapid_fire') {
             setModal({ ...DEFAULT_MODAL_STATE, open: true, round_over: true })
             return;
         }
-        if (gameState.round == 5 && gameState.current_question == 20) {
+        if (getRoundType() == 'rapid_fire' && gameState.current_question == getCurrentRoundTotalQuestions()) {
             setModal({ ...DEFAULT_MODAL_STATE, open: true, end_game: true });
             return;
         }
@@ -418,8 +114,8 @@ export default function Quiz() {
                 turn: getNextTurn(true),
                 wrong_answers: [],
                 passed_turn: 0,
-                current_question: prevState.round == 5 ? prevState.current_question : prevState.current_question + 1,
-                time: prevState.round == 5 ? 30 : ROUND_TIME
+                current_question: getRoundType() == 'rapid_fire' ? prevState.current_question : prevState.current_question + 1,
+                time: getRoundType() == 'rapid_fire' ? 30 : ROUND_TIME
             }));
             setIsCorrect(false); // Reset the isCorrect state
         }
@@ -428,11 +124,11 @@ export default function Quiz() {
     const handleCorrectAnswer = () => {
         setGameState(prevState => ({
             ...prevState,
-            time: prevState.round == 5 ? 30 : ROUND_TIME,
+            time: getRoundType() == 'rapid_fire' ? 30 : ROUND_TIME,
             wrong_answers: [],
             score: {
                 ...prevState.score,
-                [prevState.turn]: prevState.score[prevState.turn as keyof typeof prevState.score] + (gameState.round == 5 ? 5 : POINT)
+                [prevState.turn]: prevState.score[prevState.turn as keyof typeof prevState.score] + ((getRoundType() == 'rapid_fire' || prevState.passed_turn) ? 5 : POINT)
             }
         }))
         setIsCorrect(true);
@@ -442,7 +138,7 @@ export default function Quiz() {
         const answers = questions[gameState.round - 1].questions[gameState.current_question - 1].options;
         const index = answers.indexOf(answer);
 
-        if (gameState.round == 5) {
+        if (getRoundType() == 'rapid_fire') {
             if (gameState.current_question !== 20) {
                 setGameState(prevState => ({ ...prevState, current_question: prevState.current_question + 1 }))
             }
@@ -473,7 +169,7 @@ export default function Quiz() {
 
     const getNextTurn = (isNewQuestion?: boolean) => {
         const turn = (isNewQuestion && gameState.prev_turn) ? gameState.prev_turn : gameState.turn;
-        if (gameState.round == 1 || gameState.round == 3 || gameState.round == 5) {
+        if (gameState.round == 1 || gameState.round == 3 || getRoundType() == 'rapid_fire') {
             if (turn === 'A') {
                 return 'B'
             } else if (turn === 'B') {
@@ -539,9 +235,12 @@ export default function Quiz() {
         return setGameState({ ...gameState })
     }
 
+    const getCurrentRoundTotalQuestions = () => {
+        return questions[gameState.round - 1].total_questions
+    }
+
     const getCurrentQuestion = () => {
-        console.log(gameState.current_question);
-        return questions[gameState.round - 1].questions[gameState.current_question - 1]
+        return questions[gameState.round - 1]?.questions[gameState.current_question - 1]
     }
     const getOptions = () => {
         return questions[gameState.round - 1].questions[gameState.current_question - 1].options
@@ -552,6 +251,10 @@ export default function Quiz() {
         setKey(prevKey => prevKey + 1);
     }
 
+    const getRoundType = () => {
+        return questions[gameState.round - 1].type
+    }
+
     const getRoundName = () => {
         return questions[gameState.round - 1].round_name
     }
@@ -560,11 +263,8 @@ export default function Quiz() {
     }
 
     useEffect(() => {
-        setStarted(true);
-    }, []);
-
-    useEffect(() => {
         console.log('requesting fullscreen');
+        setStarted(true);
         document.body.requestFullscreen();
     }, []);
 
@@ -583,11 +283,11 @@ export default function Quiz() {
             {started &&
                 <Fragment>
                     <section className='container mx-auto pt-4'>
-                        <div className="flex justify-between text-white items-center pt-4">
+                        <div className="grid grid-cols-3 text-white items-center pt-2">
                             <h3 className='uppercase font-semibold text-2xl'>{getRoundName()}</h3>
-                            <h2 className='text-4xl secondary-font'>Quiz</h2>
+                            <img src="/images/logo.png" alt="logo" className='w-auto h-24 mx-auto object-contain' />
 
-                            <div className='flex shadow-sm'>
+                            <div className='flex shadow-sm ml-auto'>
                                 <div className={`border border-indigo-500 border-r-0 rounded-l-md px-4 flex items-center py-1 ${gameState.turn == 'A' ? 'active-turn' : ''}`}>
                                     A: {gameState.score.A}
                                 </div>
@@ -613,11 +313,11 @@ export default function Quiz() {
                                 <div className='flex gap-y-8 flex-col'>
                                     <div className='flex'>
                                         <div className='border border-indigo-500 rounded-md px-4 py-1'>
-                                            QUESTION {(gameState.round == 5 ? rapidCount : gameState.current_question) + " / " + (gameState.round == 5 ? '5' : 8)}
+                                            QUESTION {(gameState.current_question) + " / " + (questions[gameState.round - 1].total_questions)}
                                         </div>
                                     </div>
                                     <h4 className='text-3xl font-semibold'>
-                                        {(gameState.round == 5 ? rapidCount : gameState.current_question)}. {getCurrentQuestion().question}
+                                        {(gameState.current_question)}. {getCurrentQuestion()?.question}
                                     </h4>
                                 </div>
 
@@ -632,7 +332,7 @@ export default function Quiz() {
                                             colors={['#edab40', '#F7B801', '#A30000', '#A30000']}
                                             colorsTime={[7, 5, 2, 0]}
                                             onComplete={() => {
-                                                if (gameState.round == 5) {
+                                                if (getRoundType() == 'rapid_fire') {
                                                     setModal({ ...modal, open: true, next_rapid_round: true });
                                                 } else {
                                                     setModal({ ...modal, open: true, time_up: true });
@@ -690,7 +390,7 @@ export default function Quiz() {
                         modal.answer ? <AnswerResult gameState={gameState} isCorrect={isCorrect} handleNextRound={handleNextRound} handleNextQuestion={handleNextQuestion} /> :
                             modal.time_up ? <TimeUp handleNextQuestion={handleNextQuestion} /> :
                                 modal.round_over ? <RoundOver gameState={gameState} handleNextRound={handleNextRound} /> :
-                                    modal.is_new_round ? <NewRound roundName={getRoundName()} roundDescription={getRoundDescription()} gameState={gameState} handleStartRound={handleStartRound} /> :
+                                    modal.is_new_round ? <NewRound totalQuestions={questions[gameState.round - 1].total_questions} roundName={getRoundName()} roundDescription={getRoundDescription()} handleStartRound={handleStartRound} /> :
                                         modal.show_answer ? <ShowAnswer gameState={gameState} answer={questions[gameState.round - 1].questions[gameState.current_question - 1].answer} handleNextRound={handleNextRound} handleNextQuestion={handleNextQuestion} /> :
                                             modal.end_game ? <GameOver gameState={gameState} /> :
                                                 modal.next_rapid_round ?

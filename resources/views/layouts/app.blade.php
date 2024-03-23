@@ -13,15 +13,25 @@
   <title>{{ __('App Title') }}</title>
 
   <!-- Scripts -->
-
   <!-- Styles -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+  <script src="//unpkg.com/alpinejs" defer></script>
+  <script src="https://cdn.tiny.cloud/1/aturl21l8ic8vazo9yvfq7szcoemgb2ovshdr64yjuudqxdf/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+  <script>
+    tinymce.init({
+      selector: 'textarea',
+      menubar: false,
+      plugins: 'anchor autolink charmap codesample emoticons image link lists searchreplace table visualblocks wordcount linkchecker',
+      toolbar: ' blocks | bold italic | numlist bullist indent outdent | removeformat',
+    });
+  </script>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
 
   @yield('styles')
 
 </head>
 
-<body>
+<body class="bg-gray-50">
   <button data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar" type="button" class="inline-flex items-center p-2 mt-2 ms-3 text-sm text-gray-500 rounded-lg sm:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600">
     <span class="sr-only">Open sidebar</span>
     <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
@@ -70,8 +80,37 @@
   <div class="p-4 sm:ml-64">
     @yield('body')
   </div>
+
+  @if(session('success'))
+  <div class="toast align-items-center text-white bg-success border-0 position-fixed" role="alert" aria-live="assertive" aria-atomic="true" style="top: 15px; right: 15px; z-index: 9999">
+    <div class="d-flex">
+      <div class="toast-body">
+        {{ session('success') }}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+  @endif
+
+
   @yield('scripts')
   @stack('scripts')
+
+  <script type="module">
+    var toastElList = [].slice.call(document.querySelectorAll('.toast'))
+    var option = {
+        animation: true,
+        autohide: true, 
+        delay: 5000
+    }
+  var toastList = toastElList?.map(function (toastEl) {
+      return new window.bootstrap.Toast(toastEl, option)
+  })
+  toastList.forEach(function (toast) {
+      toast.show();
+  });
+  
+  </script>
 </body>
 
 </html>

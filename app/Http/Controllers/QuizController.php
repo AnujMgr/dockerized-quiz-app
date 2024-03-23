@@ -2,39 +2,43 @@
 
 namespace App\Http\Controllers;
 
-use App\DataTables\QuestionsDataTable;
 use App\Models\Question;
-use Illuminate\Http\Request;
+use App\Models\Round;
+use Inertia\Inertia;
 
 class QuizController extends Controller
 {
-    //
-    public function index()
+    public function show()
     {
-        info(Question::all());
-        return view('backend.dashboard');
-    }
+        $rounds = Round::all();
+        $data = [];
+        foreach ($rounds as $index => $round) {
+            $no_of_questions = $round->type == 'rapid_fire' ? 5 : 8;
+            $questions = Question::where('round_id', $round->id)->take($no_of_questions)->get();
+            $round->questions = $questions;
+            $questionData = [];
 
-    public function show($id)
-    {
-        return view('quiz', ['id' => $id]);
-    }
+            foreach ($questions as $question) {
+                $q_data = [
+                    'question' => $question->question,
+                    'options' => $question->options,
+                    'answer' => $question->options[$question->answer],
+                ];
+                array_push($questionData, $q_data);
+            }
 
+            // Add the round to the data array
+            $items = [
+                'round' => $index,
+                'type' => $round->type,
+                'round_name' => $round->name,
+                'round_description' => $round->description,
+                'total_questions' => collect($questionData)->count(),
+                'questions' => $questionData,
+            ];
 
-    public function questions(QuestionsDataTable $dataTable)
-    {
-        return $dataTable->render('backend.questions.index');
-    }
-
-    // public function questions()
-    // {
-
-
-    //     return view('backend.questions.index');
-    // }
-
-    public function rounds()
-    {
-        return view('backend.rounds.index');
+            array_push($data, $items);
+        }
+        return Inertia::render('Quiz', ['data' => $data]);
     }
 }

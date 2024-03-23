@@ -46,20 +46,19 @@ class RoundsDataTable extends DataTable
     public function html(): HtmlBuilder
     {
         return $this->builder()
-                    ->setTableId('rounds-table')
-                    ->columns($this->getColumns())
-                    ->minifiedAjax()
-                    //->dom('Bfrtip')
-                    ->orderBy(1)
-                    ->selectStyleSingle()
-                    ->buttons([
-                        Button::make('excel'),
-                        Button::make('csv'),
-                        Button::make('pdf'),
-                        Button::make('print'),
-                        Button::make('reset'),
-                        Button::make('reload')
-                    ]);
+            ->setTableId('rounds-table')
+            ->columns($this->getColumns())
+            ->minifiedAjax()
+            // ->dom('<"d-flex justify-content-between"lf>rtip')
+            ->dom('<"d-flex justify-content-between"Bf>rt<"d-flex justify-content-between" <"d-flex align-items-baseline text-xs gap-2" li>p>')
+            ->orderBy(1)
+            ->selectStyleSingle()
+            ->buttons([
+                Button::make('excel')->text('Add Round')->titleAttr('Add Round')->className('btn btn-primary')->action('function() {
+                    window.location = "/admin/rounds/create";
+                }'),
+
+            ]);
     }
 
     /**
@@ -70,15 +69,23 @@ class RoundsDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            Column::computed('action')
-                  ->exportable(false)
-                  ->printable(false)
-                  ->width(60)
-                  ->addClass('text-center'),
             Column::make('id'),
-            Column::make('add your columns'),
-            Column::make('created_at'),
-            Column::make('updated_at'),
+            Column::make('name'),
+            Column::make('created_at')->render('function() {
+                return new Date(data).toLocaleDateString();
+            }'),
+            Column::make('updated_at')->render('function() {
+                return new Date(data).toLocaleDateString();
+            }'),
+            Column::make('id')->title('Action')->render('function() {
+                // show modal on click
+                return `
+                    <a href="/admin/rounds/${data}">
+                        <button type="button" class="btn btn-primary">Edit</button>
+                    </a>
+                    <button onclick="deletePost(${data})" type="button" class="btn btn-danger">Delete</button>
+                 `;
+            }'),
         ];
     }
 

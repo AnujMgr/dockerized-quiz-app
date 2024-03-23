@@ -14,6 +14,8 @@ use Yajra\DataTables\Services\DataTable;
 
 class QuestionsDataTable extends DataTable
 {
+    protected array $actions = ['print', 'excel', 'myCustomAction'];
+
     /**
      * Build DataTable class.
      *
@@ -35,7 +37,7 @@ class QuestionsDataTable extends DataTable
      */
     public function query(Question $model): QueryBuilder
     {
-        return $model->newQuery();
+        return $model::with('round')->newQuery();
     }
 
     /**
@@ -46,20 +48,19 @@ class QuestionsDataTable extends DataTable
     public function html(): HtmlBuilder
     {
         return $this->builder()
-                    ->setTableId('questions-table')
-                    ->columns($this->getColumns())
-                    ->minifiedAjax()
-                    //->dom('Bfrtip')
-                    ->orderBy(1)
-                    ->selectStyleSingle()
-                    ->buttons([
-                        Button::make('excel'),
-                        Button::make('csv'),
-                        Button::make('pdf'),
-                        Button::make('print'),
-                        Button::make('reset'),
-                        Button::make('reload')
-                    ]);
+            ->setTableId('questions-table')
+            ->columns($this->getColumns())
+            ->minifiedAjax()
+            ->dom('<"d-flex justify-content-between"Bf>rt<"d-flex justify-content-between" <"d-flex align-items-baseline text-xs gap-2" li>p>')
+            // ->dom('Bfrtip')
+
+            ->orderBy(1)
+            ->selectStyleSingle()
+            ->buttons([
+                Button::make('excel')->text('Add Question')->titleAttr('Add Question')->className('btn btn-primary')->action('function() {
+                    window.location = "/admin/questions/create";
+                }'),
+            ]);
     }
 
     /**
@@ -70,15 +71,18 @@ class QuestionsDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            Column::computed('action')
-                  ->exportable(false)
-                  ->printable(false)
-                  ->width(60)
-                  ->addClass('text-center'),
             Column::make('id'),
-            Column::make('add your columns'),
-            Column::make('created_at'),
-            Column::make('updated_at'),
+            Column::make('question'),
+            Column::make('round.name'),
+            Column::make('id')->title('Action')->render('function() {
+                // show modal on click
+                return `
+                    <a href="/admin/questions/${data}">
+                        <button type="button" class="btn btn-primary">Edit</button>
+                    </a>
+                    <button onclick="deletePost(${data})" type="button" class="btn btn-danger">Delete</button>
+                 `;
+            }'), 
         ];
     }
 
@@ -90,5 +94,10 @@ class QuestionsDataTable extends DataTable
     protected function filename(): string
     {
         return 'Questions_' . date('YmdHis');
+    }
+
+    public function myCustomAction()
+    {
+        //...your code here.
     }
 }

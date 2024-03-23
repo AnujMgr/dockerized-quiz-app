@@ -21,6 +21,14 @@
     background-color: #01214e;
   }
 
+  .btn-primary {
+    background-color: #0d6efd !important;
+  }
+
+  .btn-danger {
+    background-color: #dc3545 !important;
+  }
+
   .secondary-font {
     font-family: 'Gasoek One', sans-serif;
   }
@@ -35,4 +43,11 @@
 
   canvas {
     z-index: 999 !important;
+  }
+
+  ol {
+    @apply list-disc list-inside;
+    li {
+      @apply ml-4;
+    }
   }
