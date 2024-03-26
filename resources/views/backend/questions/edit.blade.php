@@ -1,5 +1,13 @@
 @extends('layouts.app')
 
+@section('styles')
+<style>
+  .tox {
+    height: 160px !important;
+  }
+</style>
+@endsection
+
 @section('body')
 
 <h1 class="mb-2 h4">Update Question</h1>
@@ -21,7 +29,8 @@
   @method('PUT')
   <div class="mb-3">
     <label class="form-label">Question</label>
-    <input name="question" type="text" class="form-control rounded" value="{{$question->question}}">
+    {{-- <input name="question" type="text" class="form-control rounded" value="{{$question->question}}"> --}}
+    <textarea name="question" class="question-input form-control rounded">{{ $question->question }}</textarea>
   </div>
 
   <div class="mb-3">
@@ -33,14 +42,21 @@
     </select>
   </div>
 
-  <div class="grid grid-cols-2 gap-2">
+  <div class="mb-3">
+    <label for="title" class="col-form-label">Image:</label>
+    <input id="featuredImageInput" class="form-control" type="file" name="image" accept="image/*" />
 
+    <div id="imagePreview" class="mt-2"></div>
+    <button id="removePreview" type="button" class="btn btn-danger my-2" onclick="document.getElementById('featuredImageInput').value = ''">Remove Upload</button>
+  </div>
+
+  <div class="grid grid-cols-2 gap-2">
     @foreach($question->options as $index => $option)
     <div class="mb-3">
       <label class="form-label">Option <span x-text="i"></span></label>
       <input required type="text" class="form-control rounded" name="options[{{$index}}]" value="{{$option}}">
       <div class="form-check">
-        <input {{$index == $question->answer ? 'checked' : ''}} id="correct-{{$index}}" type="radio" class="form-check-input" name="answer" value={{$index}}>
+        <input {{$index==$question->answer ? 'checked' : ''}} id="correct-{{$index}}" type="radio" class="form-check-input" name="answer" value={{$index}}>
         <label for="correct-{{$index}}" class="form-check-label">Correct</label>
       </div>
     </div>
@@ -50,3 +66,37 @@
   <button type="submit" class="btn btn-primary">Submit</button>
 </form>
 @endsection
+
+@push('scripts')
+
+<script>
+  const image = @json($question->image);
+  const featuredImageInput = document.querySelector('#featuredImageInput')
+  removePreview.style.display = "none";
+  if(image) {
+    removePreview.style.display = "block";
+  }
+
+  imagePreview.innerHTML = image ? `<img src="{{ asset('storage/'.$question->image) }}" alt="image" style="width: 100px; height: 100px; object-fit: cover">` : "";
+
+  featuredImageInput.addEventListener('change', function() {
+    const files = this.files;
+    imagePreview.innerHTML = "";
+    for (const file of files) {
+      removePreview.style.display = "block";
+      const reader = new FileReader();
+      reader.addEventListener("load", function() {
+        imagePreview.innerHTML += `<img src="${this.result}" alt="image" style="width: 100px; height: 100px; object-fit: cover">`;
+      });
+      reader.readAsDataURL(file);
+    }
+  });
+
+  removePreview.addEventListener('click', function() {
+    imagePreview.innerHTML = "";
+    removePreview.style.display = "none";
+    featuredImageInput.value = "";
+  });
+
+</script>
+@endpush

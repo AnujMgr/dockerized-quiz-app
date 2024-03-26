@@ -1,4 +1,5 @@
 import Confetti from 'react-confetti'
+import { Parser } from 'html-to-react';
 import { Head } from '@inertiajs/react';
 import { Fragment, useEffect, useState } from 'react';
 import { CountdownCircleTimer } from 'react-countdown-circle-timer'
@@ -64,10 +65,12 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         history: []
     })
 
-
     const handleAnswer = (answer: string) => {
         if (getRoundType() == 'rapid_fire') {
+            console.log('rapidCount', rapidCount);
+            console.log(gameState.current_question);
             setRapidCount(rapidCount + 1);
+
             if (gameState.current_question !== 20) {
                 if (answer == getCurrentQuestion().answer) {
                     handleCorrectAnswer(); // Handle the correct answer
@@ -94,13 +97,16 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     const handle = useFullScreenHandle();
 
     const handleNextQuestion = () => {
+        // Handle Game 
         console.log(gameState.current_question, getCurrentRoundTotalQuestions());
+        if (questions.length == gameState.round && gameState.current_question == getCurrentRoundTotalQuestions()) {
+            // if (getRoundType() !== 'rapid_fire') {
+            setModal({ ...DEFAULT_MODAL_STATE, open: true, end_game: true });
+            return;
+            // }
+        }
         if (gameState.current_question == getCurrentRoundTotalQuestions() && getRoundType() !== 'rapid_fire') {
             setModal({ ...DEFAULT_MODAL_STATE, open: true, round_over: true })
-            return;
-        }
-        if (getRoundType() == 'rapid_fire' && gameState.current_question == getCurrentRoundTotalQuestions()) {
-            setModal({ ...DEFAULT_MODAL_STATE, open: true, end_game: true });
             return;
         }
         else {
@@ -115,22 +121,33 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                 wrong_answers: [],
                 passed_turn: 0,
                 current_question: getRoundType() == 'rapid_fire' ? prevState.current_question : prevState.current_question + 1,
-                time: getRoundType() == 'rapid_fire' ? 30 : ROUND_TIME
+                time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME
             }));
             setIsCorrect(false); // Reset the isCorrect state
         }
     }
 
     const handleCorrectAnswer = () => {
-        setGameState(prevState => ({
-            ...prevState,
-            time: getRoundType() == 'rapid_fire' ? 30 : ROUND_TIME,
-            wrong_answers: [],
-            score: {
-                ...prevState.score,
-                [prevState.turn]: prevState.score[prevState.turn as keyof typeof prevState.score] + ((getRoundType() == 'rapid_fire' || prevState.passed_turn) ? 5 : POINT)
-            }
-        }))
+        if (getRoundType() == 'rapid_fire') {
+            setGameState(prevState => ({
+                ...prevState,
+                score: {
+                    ...prevState.score,
+                    [prevState.turn]: prevState.score[prevState.turn as keyof typeof prevState.score] + 5
+                }
+            }))
+        } else {
+
+            setGameState(prevState => ({
+                ...prevState,
+                time: ROUND_TIME,
+                wrong_answers: [],
+                score: {
+                    ...prevState.score,
+                    [prevState.turn]: prevState.score[prevState.turn as keyof typeof prevState.score] + ((getRoundType() == 'rapid_fire' || prevState.passed_turn) ? 5 : POINT)
+                }
+            }))
+        }
         setIsCorrect(true);
     }
 
@@ -159,10 +176,15 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     const handleNextRound = () => {
         setModal(DEFAULT_MODAL_STATE)
 
+        if (questions.length == gameState.round) {
+            setModal({ ...DEFAULT_MODAL_STATE, open: true, end_game: true });
+            return;
+        }
+
         if (gameState.round === 1 || gameState.round == 3) {
-            setGameState(prevState => ({ ...prevState, current_question: 1, turn: 'A', round: gameState.round + 1, time: prevState.round == 5 ? 30 : ROUND_TIME }))
+            setGameState(prevState => ({ ...prevState, current_question: 1, turn: 'A', round: gameState.round + 1, time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME }))
         } else {
-            setGameState(prevState => ({ ...prevState, current_question: 1, turn: 'D', round: gameState.round + 1, time: prevState.round == 5 ? 30 : ROUND_TIME }))
+            setGameState(prevState => ({ ...prevState, current_question: 1, turn: 'D', round: gameState.round + 1, time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME }))
         }
         setModal({ ...DEFAULT_MODAL_STATE, open: true, is_new_round: true });
     }
@@ -235,20 +257,35 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         return setGameState({ ...gameState })
     }
 
+    const getQuestion = () => {
+        const question = getCurrentQuestion();
+        return Parser().parse(getCurrentQuestion()?.question)
+    }
+
     const getCurrentRoundTotalQuestions = () => {
         return questions[gameState.round - 1].total_questions
     }
 
     const getCurrentQuestion = () => {
+        console.log('gameState', questions[gameState.round - 1]);
         return questions[gameState.round - 1]?.questions[gameState.current_question - 1]
     }
     const getOptions = () => {
-        return questions[gameState.round - 1].questions[gameState.current_question - 1].options
+        return questions[gameState.round - 1].questions[gameState.current_question - 1]?.options
     }
 
     const handleStartRound = () => {
+        if (questions[gameState.round - 1].questions.length == 0 && questions.length == gameState.round) {
+            setModal({ ...DEFAULT_MODAL_STATE, open: true, end_game: true });
+            return;
+        }
+
         setModal({ ...DEFAULT_MODAL_STATE, open: false, is_new_round: false });
-        setKey(prevKey => prevKey + 1);
+        if (getRoundType() == 'rapid_fire') {
+            setGameState(prevState => ({ ...prevState, time: 120 }))
+        } else {
+            setKey(prevKey => prevKey + 1);
+        }
     }
 
     const getRoundType = () => {
@@ -316,9 +353,9 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                                             QUESTION {(gameState.current_question) + " / " + (questions[gameState.round - 1].total_questions)}
                                         </div>
                                     </div>
-                                    <h4 className='text-3xl font-semibold'>
-                                        {(gameState.current_question)}. {getCurrentQuestion()?.question}
-                                    </h4>
+                                    <div className='text-3xl font-semibold flex gap-2'>
+                                        {(gameState.current_question)}. {getQuestion()}
+                                    </div>
                                 </div>
 
                                 <div className='min-w-[16rem] flex items-center justify-center'>
@@ -358,7 +395,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
 
                             <div className='grid grid-cols-4 gap-4 my-8'>
                                 {
-                                    getOptions().map((option, index) => (
+                                    getOptions()?.map((option, index) => (
                                         <button disabled={gameState.wrong_answers.includes(index)}
                                             key={index} onClick={() => handleAnswer(option)} className={`bg-indigo-950 p-8 flex items-center gap-3 font-semibold rounded-xl ring-1 ring-inset ring-indigo-600 disabled:bg-red-900 disabled:ring-red-800 disabled:cursor-not-allowed ${modal.answer ? 'focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600' : ''}`}>
                                             <span className='border rounded-full h-8 w-8 flex items-center justify-center'>
@@ -377,9 +414,12 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                             Back
                         </button>
 
-                        <button onClick={() => handlePassTurn()} className='text-white bg-yellow-800 px-8 py-4 flex items-center gap-3 font-semibold rounded-xl ring-1 ring-inset ring-yellow-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
-                            Pass
-                        </button>
+                        {
+                            getRoundType() !== 'rapid_fire' &&
+                            <button onClick={() => handlePassTurn()} className='text-white bg-yellow-800 px-8 py-4 flex items-center gap-3 font-semibold rounded-xl ring-1 ring-inset ring-yellow-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
+                                Pass
+                            </button>
+                        }
                     </section>
                 </Fragment>
             }

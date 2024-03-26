@@ -33,24 +33,38 @@ class QuestionController extends Controller
             'question' => 'required',
             'options' => 'required',
             'answer' => 'required',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        Question::create($request->all());
+        $data = $request->all();
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('uploads', 'public');
+        }
+
+        Question::create($data);
 
         return redirect()->route('admin.questions')->with('success', 'Question created successfully.');
     }
 
     public function update(Request $request, Question $question)
     {
-        $request->validate([
+        $data = $request->validate([
             'round_id' => 'required',
             'question' => 'required',
             'options' => 'required',
             'answer' => 'required',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        $question->update($request->all());
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('uploads', 'public');
+        }
+        if (!$request->hasFile('image')) {
+            $data['image'] = null;
+        }
 
+        $question->update($data);
         return redirect()->route('admin.questions')->with('success', 'Question updated successfully.');
     }
 

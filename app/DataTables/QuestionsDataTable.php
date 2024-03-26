@@ -26,6 +26,7 @@ class QuestionsDataTable extends DataTable
     {
         return (new EloquentDataTable($query))
             ->addColumn('action', 'questions.action')
+            ->rawColumns(['question'])
             ->setRowId('id');
     }
 
@@ -37,7 +38,9 @@ class QuestionsDataTable extends DataTable
      */
     public function query(Question $model): QueryBuilder
     {
-        return $model::with('round')->newQuery();
+        // order by updated_at desc
+        // return $model::with('round')->newQuery();
+        return $model::with('round')->orderBy('updated_at', 'desc')->newQuery();
     }
 
     /**
@@ -52,8 +55,6 @@ class QuestionsDataTable extends DataTable
             ->columns($this->getColumns())
             ->minifiedAjax()
             ->dom('<"d-flex justify-content-between"Bf>rt<"d-flex justify-content-between" <"d-flex align-items-baseline text-xs gap-2" li>p>')
-            // ->dom('Bfrtip')
-
             ->orderBy(1)
             ->selectStyleSingle()
             ->buttons([
@@ -82,7 +83,7 @@ class QuestionsDataTable extends DataTable
                     </a>
                     <button onclick="deletePost(${data})" type="button" class="btn btn-danger">Delete</button>
                  `;
-            }'), 
+            }'),
         ];
     }
 

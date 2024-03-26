@@ -47,7 +47,8 @@
 
   ol {
     @apply list-disc list-inside;
-    li {
-      @apply ml-4;
-    }
+    
+  }
+  ol > li {
+    @apply ml-4;
   }

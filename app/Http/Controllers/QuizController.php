@@ -13,7 +13,7 @@ class QuizController extends Controller
         $rounds = Round::all();
         $data = [];
         foreach ($rounds as $index => $round) {
-            $no_of_questions = $round->type == 'rapid_fire' ? 5 : 8;
+            $no_of_questions = $round->type == 'rapid_fire' ? 20 : 8;
             $questions = Question::where('round_id', $round->id)->take($no_of_questions)->get();
             $round->questions = $questions;
             $questionData = [];
