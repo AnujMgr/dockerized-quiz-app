@@ -1,4 +1,3 @@
-import Confetti from 'react-confetti'
 import { Parser } from 'html-to-react';
 import { Head } from '@inertiajs/react';
 import { Fragment, useEffect, useState } from 'react';
@@ -13,16 +12,16 @@ import NewRound from '@components/NewRound';
 import RoundOver from '@components/RoundOver';
 import ShowAnswer from '@components/ShowAnswer';
 import AnswerResult from '@components/AnswerResult';
+import Header from '@components/Quiz/Header';
+import Question from '@components/Quiz/Question';
+import Options from '@components/Quiz/Options';
+import Footer from '@components/Quiz/Footer';
+import PointAnimation from '@components/Quiz/PointAnimation';
 
 export default function Quiz({ data }: { data: QuestionT[] }) {
     const questions = data;
     const ROUND_TIME = 60;
     const POINT = 10;
-    const ALPHABET = ['A', 'B', 'C', 'D', 'E', 'F']
-    const [windowSize, setWindowSize] = useState({
-        width: window.innerWidth,
-        height: window.innerHeight,
-    })
 
     const DEFAULT_MODAL_STATE = {
         open: false,
@@ -42,12 +41,14 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     const [started, setStarted] = useState(false); // Used to determine if the game has started or not
     const [isCorrect, setIsCorrect] = useState(false); // Used to determine if the answer is correct or not
     const [key, setKey] = useState(0); // Used to reset the countdown timer
-
+    const [canGoBack, setCanGoBack] = useState(false); // Used to determine if the user can go back or not
     const [modal, setModal] = useState({
         ...DEFAULT_MODAL_STATE,
         open: true,
         is_new_round: true,
     });
+    const handle = useFullScreenHandle();
+
     const [gameState, setGameState] = useState({
         round: 1,
         current_question: 1,
@@ -62,26 +63,37 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
             C: 0,
             D: 0,
         },
-        history: []
+        history: {
+            is_correct: false,
+            turn: '',
+            point: 0,
+            wrong_answer_index: 0,
+            passed_turn: 0,
+        }
     })
 
     const handleAnswer = (answer: string) => {
+        setCanGoBack(true);
+
+        if (checkGameOver()) {
+            setModal({ ...DEFAULT_MODAL_STATE, open: true, end_game: true });
+            return;
+        }
+
+        if (checkRoundOver()) {
+            setModal({ ...DEFAULT_MODAL_STATE, open: true, round_over: true })
+            return;
+        }
+
         if (getRoundType() == 'rapid_fire') {
-            console.log('rapidCount', rapidCount);
-            console.log(gameState.current_question);
             setRapidCount(rapidCount + 1);
+            checkNextRapidRoundTurn();
 
-            if (gameState.current_question !== 20) {
-                if (answer == getCurrentQuestion().answer) {
-                    handleCorrectAnswer(); // Handle the correct answer
-                    setGameState(prevState => ({ ...prevState, current_question: prevState.current_question + 1 }))
-                } else {
-                    handleWrongAnswer(answer);
-                }
-            }
-
-            if (getRoundType() == 'rapid_fire' && (gameState.current_question == 5 || gameState.current_question == 10 || gameState.current_question == 15 || gameState.current_question == 20)) {
-                setModal({ ...DEFAULT_MODAL_STATE, open: true, next_rapid_round: true });
+            if (answer == getCurrentQuestion().answer) {
+                handleCorrectAnswer(); // Handle the correct answer
+                setGameState(prevState => ({ ...prevState, current_question: prevState.current_question + 1 }))
+            } else {
+                handleWrongAnswer(answer);
             }
             return;
         }
@@ -94,37 +106,57 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         }
     }
 
-    const handle = useFullScreenHandle();
+    const checkRoundOver = () => {
+        if (gameState.current_question == getCurrentRoundTotalQuestions()) {
+            return true;
+        }
+        return false;
+    }
+
+    const checkGameOver = () => {
+        if (gameState.current_question == getCurrentRoundTotalQuestions() && questions.length == gameState.round) {
+            return true
+        }
+        return false
+    }
+
+    // To check if the current team rapid round is over
+    const checkNextRapidRoundTurn = () => {
+        if (rapidCount % 5 == 0) {
+            setModal({ ...DEFAULT_MODAL_STATE, open: true, next_rapid_round: true });
+        }
+    }
 
     const handleNextQuestion = () => {
-        // Handle Game 
-        console.log(gameState.current_question, getCurrentRoundTotalQuestions());
-        if (questions.length == gameState.round && gameState.current_question == getCurrentRoundTotalQuestions()) {
-            // if (getRoundType() !== 'rapid_fire') {
-            setModal({ ...DEFAULT_MODAL_STATE, open: true, end_game: true });
-            return;
-            // }
-        }
-        if (gameState.current_question == getCurrentRoundTotalQuestions() && getRoundType() !== 'rapid_fire') {
+        if (checkRoundOver()) {
             setModal({ ...DEFAULT_MODAL_STATE, open: true, round_over: true })
             return;
         }
-        else {
-            setRapidCount(1);
-            setModal(DEFAULT_MODAL_STATE)
-            setKey(prevKey => prevKey + 1); // Reset the countdown timer
-            // handleNextTurn(); 
-            setGameState(prevState => ({
-                ...prevState,
-                prev_turn: '',
-                turn: getNextTurn(true),
-                wrong_answers: [],
-                passed_turn: 0,
-                current_question: getRoundType() == 'rapid_fire' ? prevState.current_question : prevState.current_question + 1,
-                time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME
-            }));
-            setIsCorrect(false); // Reset the isCorrect state
-        }
+
+        // setRapidCount(1);
+        setModal(DEFAULT_MODAL_STATE)
+        setKey(prevKey => prevKey + 1); // Reset the countdown timer
+        setIsCorrect(false); // Reset the isCorrect state
+        setGameState(prevState => ({
+            ...prevState,
+            prev_turn: '',
+            turn: getNextTurn(true),
+            wrong_answers: [],
+            passed_turn: 0,
+            current_question: getRoundType() == 'rapid_fire' ? prevState.current_question : prevState.current_question + 1,
+            time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME
+        }));
+        // setGameState(prevState => ({
+        //     ...prevState,
+        //     prev_turn: '',
+        //     turn: getNextTurn(true),
+        //     wrong_answers: [],
+        //     passed_turn: 0,
+        //     current_question: getRoundType() == 'rapid_fire' ? prevState.current_question : prevState.current_question + 1,
+        //     time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME
+        // }));
+        // setIsCorrect(false); // Reset the isCorrect state
+        // }
     }
 
     const handleCorrectAnswer = () => {
@@ -135,13 +167,19 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     ...prevState.score,
                     [prevState.turn]: prevState.score[prevState.turn as keyof typeof prevState.score] + 5
                 }
-            }))
+            }));
         } else {
-
             setGameState(prevState => ({
                 ...prevState,
                 time: ROUND_TIME,
                 wrong_answers: [],
+                history: {
+                    is_correct: true,
+                    turn: prevState.turn,
+                    point: (getRoundType() == 'rapid_fire' || prevState.passed_turn) ? 5 : POINT,
+                    wrong_answer_index: 0,
+                    passed_turn: 0
+                },
                 score: {
                     ...prevState.score,
                     [prevState.turn]: prevState.score[prevState.turn as keyof typeof prevState.score] + ((getRoundType() == 'rapid_fire' || prevState.passed_turn) ? 5 : POINT)
@@ -161,11 +199,19 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
             }
             return;
         }
+
         setGameState(prevState => ({
             ...prevState,
-            prev_turn: gameState.passed_turn > 0 ? gameState.turn : gameState.prev_turn,
+            time: 30,
+            wrong_answers: [...prevState.wrong_answers, index],
+            history: {
+                is_correct: false,
+                turn: prevState.turn,
+                point: 0,
+                wrong_answer_index: index,
+                passed_turn: prevState.passed_turn
+            }
         }))
-        gameState.wrong_answers.push(index);
         handlePassTurn();
     }
 
@@ -180,8 +226,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
             setModal({ ...DEFAULT_MODAL_STATE, open: true, end_game: true });
             return;
         }
-
-        if (gameState.round === 1 || gameState.round == 3) {
+        if (gameState.round % 2 !== 0) {
             setGameState(prevState => ({ ...prevState, current_question: 1, turn: 'A', round: gameState.round + 1, time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME }))
         } else {
             setGameState(prevState => ({ ...prevState, current_question: 1, turn: 'D', round: gameState.round + 1, time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME }))
@@ -218,13 +263,13 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     const handlePassTurn = () => {
         if (gameState.passed_turn == 0) {
             const currentTurn = gameState.turn;
-            setGameState({
-                ...gameState,
+            setGameState(prevState => ({
+                ...prevState,
                 time: 30, // passed turn time
                 turn: getNextTurn(),
                 prev_turn: currentTurn,
                 passed_turn: gameState.passed_turn + 1
-            })
+            }))
             setKey(prevKey => prevKey + 1);
         } else if (gameState.passed_turn == 3) {
             setGameState(prevState => ({ ...prevState, passed_turn: 0 }))
@@ -247,10 +292,17 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
 
     const handleBack = () => {
         setGameState(prevState => ({
-            ...gameState,
-            turn: prevState.prev_turn,
-            current_question: prevState.current_question - 1,
-        }))
+            ...prevState,
+            turn: prevState.history.turn,
+            score: {
+                ...prevState.score,
+                [prevState.history.turn]: gameState.history.is_correct ? prevState.score[gameState.history.turn as keyof typeof gameState.score] - gameState.history.point : prevState.score[gameState.history.turn as keyof typeof gameState.score]
+            },
+            current_question: prevState.history.is_correct ? prevState.current_question - 1 : prevState.current_question,
+            wrong_answers: gameState.wrong_answers.filter((answer) => answer !== gameState.history.wrong_answer_index)
+        }));
+        
+        setCanGoBack(false);
     }
 
     const handlePass = () => {
@@ -262,12 +314,15 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         return Parser().parse(getCurrentQuestion()?.question)
     }
 
+    const getTotalQuestions = () => {
+        return questions[gameState.round - 1].questions.length
+    }
+
     const getCurrentRoundTotalQuestions = () => {
         return questions[gameState.round - 1].total_questions
     }
 
     const getCurrentQuestion = () => {
-        console.log('gameState', questions[gameState.round - 1]);
         return questions[gameState.round - 1]?.questions[gameState.current_question - 1]
     }
     const getOptions = () => {
@@ -300,63 +355,27 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     }
 
     useEffect(() => {
-        console.log('requesting fullscreen');
         setStarted(true);
         document.body.requestFullscreen();
     }, []);
 
+    useEffect(() => {
+    }, [gameState])
 
+    console.log('gameState', modal)
     return (
         <FullScreen handle={handle}>
             <Head title="Quiz" />
-            {
-                <Confetti
-                    run={modal.open && modal.end_game}
-                    width={windowSize.width}
-                    height={windowSize.height}
-                />
-            }
+
 
             {started &&
                 <Fragment>
-                    <section className='container mx-auto pt-4'>
-                        <div className="grid grid-cols-3 text-white items-center pt-2">
-                            <h3 className='uppercase font-semibold text-2xl'>{getRoundName()}</h3>
-                            <img src="/images/logo.png" alt="logo" className='w-auto h-24 mx-auto object-contain' />
-
-                            <div className='flex shadow-sm ml-auto'>
-                                <div className={`border border-indigo-500 border-r-0 rounded-l-md px-4 flex items-center py-1 ${gameState.turn == 'A' ? 'active-turn' : ''}`}>
-                                    A: {gameState.score.A}
-                                </div>
-
-                                <div className={`border border-r-0 border-indigo-500 px-4 flex items-center py-1 ${gameState.turn == 'B' ? 'active-turn' : ''}`}>
-                                    B: {gameState.score.B}
-                                </div>
-
-                                <div className={`border border-r-0 border-indigo-500 px-4 flex items-center py-1 ${gameState.turn == 'C' ? 'active-turn' : ''}`}>
-                                    C: {gameState.score.C}
-                                </div>
-
-                                <div className={`border border-indigo-500 rounded-r-md px-4 flex items-center py-1 ${gameState.turn == 'D' ? 'active-turn' : ''}`}>
-                                    D: {gameState.score.D}
-                                </div>
-                            </div>
-                        </div>
-                    </section>
+                    <Header round_name={getRoundName()} score={gameState.score} turn={gameState.turn} />
 
                     <section className='container mx-auto mb-4'>
                         <div className='shadow-lg text-white bg-[#041328] mt-6 p-4 rounded-lg'>
                             <div className="flex justify-between">
-                                <div className='flex gap-y-8 flex-col'>
-                                    <div className='flex'>
-                                        <div className='border border-indigo-500 rounded-md px-4 py-1'>
-                                            QUESTION {(gameState.current_question) + " / " + (questions[gameState.round - 1].total_questions)}
-                                        </div>
-                                    </div>
-                                    <div className='text-3xl font-semibold flex gap-2'>
-                                        {(gameState.current_question)}. {getQuestion()}
-                                    </div>
-                                </div>
+                                <Question current_question={gameState.current_question} question={getQuestion()} total_questions={getTotalQuestions()} />
 
                                 <div className='min-w-[16rem] flex items-center justify-center'>
                                     <div className='rounded-full overflow-hidden bg-indigo-900'>
@@ -393,63 +412,42 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                                 </div>
                             </div>
 
-                            <div className='grid grid-cols-4 gap-4 my-8'>
-                                {
-                                    getOptions()?.map((option, index) => (
-                                        <button disabled={gameState.wrong_answers.includes(index)}
-                                            key={index} onClick={() => handleAnswer(option)} className={`bg-indigo-950 p-8 flex items-center gap-3 font-semibold rounded-xl ring-1 ring-inset ring-indigo-600 disabled:bg-red-900 disabled:ring-red-800 disabled:cursor-not-allowed ${modal.answer ? 'focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600' : ''}`}>
-                                            <span className='border rounded-full h-8 w-8 flex items-center justify-center'>
-                                                {ALPHABET[index]}
-                                            </span>
-                                            {option}
-                                        </button>
-                                    ))
-                                }
-                            </div>
+                            <Options wrongAnswers={gameState.wrong_answers} handleAnswer={handleAnswer} options={getOptions()} />
                         </div>
                     </section>
 
                     <section className='container mx-auto flex justify-between'>
-                        <button disabled={gameState.current_question == 1} onClick={handleBack} className='text-white bg-indigo-800 px-8 py-4 flex items-center gap-3 font-semibold rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600 disabled:bg-gray-600 disabled:ring-gray-700 disabled:cursor-not-allowed'>
-                            Back
-                        </button>
-
-                        {
-                            getRoundType() !== 'rapid_fire' &&
-                            <button onClick={() => handlePassTurn()} className='text-white bg-yellow-800 px-8 py-4 flex items-center gap-3 font-semibold rounded-xl ring-1 ring-inset ring-yellow-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
-                                Pass
-                            </button>
-                        }
+                        <Footer handlePassTurn={handlePassTurn} round_type={getRoundType()} canGoBack={canGoBack} handleBack={handleBack} />
                     </section>
                 </Fragment>
+            }
+            {
+                getRoundType() == 'rapid_fire' &&
+                <PointAnimation isVisible={isCorrect} />
             }
 
             <Modal show={modal.open}>
                 <section className='container mx-auto max-w-3xl'>
-                    {
-                        modal.answer ? <AnswerResult gameState={gameState} isCorrect={isCorrect} handleNextRound={handleNextRound} handleNextQuestion={handleNextQuestion} /> :
-                            modal.time_up ? <TimeUp handleNextQuestion={handleNextQuestion} /> :
-                                modal.round_over ? <RoundOver gameState={gameState} handleNextRound={handleNextRound} /> :
-                                    modal.is_new_round ? <NewRound totalQuestions={questions[gameState.round - 1].total_questions} roundName={getRoundName()} roundDescription={getRoundDescription()} handleStartRound={handleStartRound} /> :
-                                        modal.show_answer ? <ShowAnswer gameState={gameState} answer={questions[gameState.round - 1].questions[gameState.current_question - 1].answer} handleNextRound={handleNextRound} handleNextQuestion={handleNextQuestion} /> :
-                                            modal.end_game ? <GameOver gameState={gameState} /> :
-                                                modal.next_rapid_round ?
-                                                    <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
-                                                        {
-                                                            gameState.current_question !== 20 && <p className='text-center secondary-font text-lg mb-6'>
-                                                                Next Turn : {getNextTurn()}
-                                                            </p>
-                                                        }
+                    {modal.answer && <AnswerResult gameState={gameState} isCorrect={isCorrect} handleNextRound={handleNextRound} handleNextQuestion={handleNextQuestion} />}
+                    {modal.time_up && <TimeUp handleNextQuestion={handleNextQuestion} />}
+                    {modal.round_over && <RoundOver gameState={gameState} handleNextRound={handleNextRound} />}
+                    {modal.is_new_round && <NewRound totalQuestions={questions[gameState.round - 1].total_questions} roundName={getRoundName()} roundDescription={getRoundDescription()} handleStartRound={handleStartRound} />}
+                    {modal.show_answer && <ShowAnswer gameState={gameState} answer={questions[gameState.round - 1].questions[gameState.current_question - 1].answer} handleNextRound={handleNextRound} handleNextQuestion={handleNextQuestion} />}
+                    {modal.end_game && <GameOver gameState={gameState} />}
 
-                                                        {
-                                                            <button onClick={() => handleNextQuestion()} className='secondary-font text-3xl mx-auto bg-indigo-950 px-14 py-4 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
-                                                                {
-                                                                    gameState.current_question == 20 ? 'Show Result' : 'Next'
-                                                                }
-                                                            </button>
-                                                        }
-                                                    </div> :
-                                                    ''
+                    {modal.next_rapid_round &&
+                        <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
+                            {
+                                gameState.current_question !== 20 && <p className='text-center secondary-font text-lg mb-6'>
+                                    Next Turn : {getNextTurn()}
+                                </p>
+                            }
+                            {
+                                <button onClick={() => handleNextQuestion()} className='secondary-font text-3xl mx-auto bg-indigo-950 px-14 py-4 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
+                                    Next
+                                </button>
+                            }
+                        </div>
                     }
                 </section>
             </Modal>

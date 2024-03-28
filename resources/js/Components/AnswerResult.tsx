@@ -1,5 +1,4 @@
 function AnswerResult({ handleNextQuestion, handleNextRound, gameState, isCorrect }: { handleNextQuestion: () => void, handleNextRound: () => void, gameState: GameStateT, isCorrect: boolean }) {
-  console.log('AnswerResult', gameState)
   return (
     <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
 

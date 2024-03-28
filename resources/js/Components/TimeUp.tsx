@@ -1,5 +1,3 @@
-import React from 'react'
-
 function TimeUp({ handleNextQuestion }: { handleNextQuestion: () => void }) {
   return (
     <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
