@@ -1,5 +1,16 @@
 @extends('layouts.app')
 
+@section('styles')
+<script>
+  tinymce.init({
+    selector: 'textarea',
+    menubar: false,
+    plugins: 'anchor autolink charmap codesample emoticons image link lists searchreplace table visualblocks wordcount linkchecker',
+    toolbar: ' blocks | bold italic | numlist bullist indent outdent | removeformat',
+  });
+</script>
+@endsection
+
 @section('body')
 
 <h1 class="mb-2 h4">Create Round</h1>

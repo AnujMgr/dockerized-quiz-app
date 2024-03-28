@@ -10,21 +10,14 @@
   <!-- CSRF Token -->
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
-  <title>{{ __('App Title') }}</title>
+  <title> {{ config('app.name', 'Quiz') }} </title>
 
   <!-- Scripts -->
   <!-- Styles -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
   <script src="//unpkg.com/alpinejs" defer></script>
   <script src="https://cdn.tiny.cloud/1/aturl21l8ic8vazo9yvfq7szcoemgb2ovshdr64yjuudqxdf/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
-  <script>
-    tinymce.init({
-      selector: 'textarea',
-      menubar: false,
-      plugins: 'anchor autolink charmap codesample emoticons image link lists searchreplace table visualblocks wordcount linkchecker',
-      toolbar: ' blocks | bold italic | numlist bullist indent outdent | removeformat',
-    });
-  </script>
+ 
   @vite(['resources/css/app.css', 'resources/js/app.js'])
 
   @yield('styles')

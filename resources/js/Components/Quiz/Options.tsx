@@ -1,6 +1,5 @@
 function Options({ options, wrongAnswers, handleAnswer }: { options: string[], wrongAnswers: number[], handleAnswer: (option: string) => void }) {
   const ALPHABET = ['A', 'B', 'C', 'D', 'E', 'F']
-  console.log(wrongAnswers)
   return (
     <div className='grid grid-cols-4 gap-4 my-8'>
       {

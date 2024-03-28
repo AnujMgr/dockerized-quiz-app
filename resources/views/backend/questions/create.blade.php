@@ -1,6 +1,17 @@
 @extends('layouts.app')
 
 @section('styles')
+<script>
+  tinymce.init({
+    selector: 'textarea',
+    menubar: 'format',
+    menu: {
+      format: { title: 'Format', items: 'superscript subscript' },
+    },
+    plugins: 'anchor autolink charmap codesample emoticons image link lists searchreplace table visualblocks wordcount linkchecker',
+    toolbar: false
+  });
+</script>
 <style>
   .tox {
     height: 160px !important;

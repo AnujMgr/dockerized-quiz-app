@@ -75,6 +75,16 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     const handleAnswer = (answer: string) => {
         setCanGoBack(true);
 
+        if (answer == getCurrentQuestion().answer) {
+            handleCorrectAnswer(); // Handle the correct answer
+            if (getRoundType() !== 'rapid_fire') {
+                setModal({ ...modal, open: true, answer: true }); // Show the correct answer modal
+            }
+        } else {
+            handleWrongAnswer(answer);
+            return;
+        }
+
         if (checkGameOver()) {
             setModal({ ...DEFAULT_MODAL_STATE, open: true, end_game: true });
             return;
@@ -98,12 +108,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
             return;
         }
 
-        if (answer == getCurrentQuestion().answer) {
-            handleCorrectAnswer(); // Handle the correct answer
-            setModal({ ...modal, open: true, answer: true }); // Show the correct answer modal
-        } else {
-            handleWrongAnswer(answer);
-        }
+
     }
 
     const checkRoundOver = () => {
@@ -192,6 +197,15 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     const handleWrongAnswer = (answer: string) => {
         const answers = questions[gameState.round - 1].questions[gameState.current_question - 1].options;
         const index = answers.indexOf(answer);
+        const wrongAnswers = [...gameState.wrong_answers, index];
+
+        const history = {
+            is_correct: false,
+            turn: gameState.turn,
+            point: 0,
+            wrong_answer_index: index,
+            passed_turn: gameState.passed_turn
+        }
 
         if (getRoundType() == 'rapid_fire') {
             if (gameState.current_question !== 20) {
@@ -200,19 +214,42 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
             return;
         }
 
-        setGameState(prevState => ({
-            ...prevState,
-            time: 30,
-            wrong_answers: [...prevState.wrong_answers, index],
-            history: {
-                is_correct: false,
-                turn: prevState.turn,
-                point: 0,
-                wrong_answer_index: index,
-                passed_turn: prevState.passed_turn
+        setGameState(prevState => {
+            const newState = {
+                ...prevState,
+                time: 30,
+                wrong_answers: wrongAnswers,
+                history: history
+            };
+
+            if (newState.passed_turn == 0) {
+                const currentTurn = newState.turn;
+                setKey(prevKey => prevKey + 1);
+                return {
+                    ...newState,
+                    time: 30, // passed turn time
+                    turn: getNextTurn(),
+                    prev_turn: currentTurn,
+                    passed_turn: newState.passed_turn + 1
+                }
+            } else if (newState.passed_turn == 3) {
+                setModal({
+                    ...DEFAULT_MODAL_STATE,
+                    open: true,
+                    show_answer: true
+                })
+                return { ...newState, passed_turn: 0 }
             }
-        }))
-        handlePassTurn();
+            else {
+                setKey(prevKey => prevKey + 1);
+                return {
+                    ...newState,
+                    time: 30, // passed turn time
+                    turn: getNextTurn(),
+                    passed_turn: newState.passed_turn + 1
+                }
+            }
+        });
     }
 
     const handleEndGame = () => {
@@ -294,14 +331,16 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         setGameState(prevState => ({
             ...prevState,
             turn: prevState.history.turn,
+            time: getRoundType() == 'rapid_fire' ? 30 : ROUND_TIME,
             score: {
                 ...prevState.score,
                 [prevState.history.turn]: gameState.history.is_correct ? prevState.score[gameState.history.turn as keyof typeof gameState.score] - gameState.history.point : prevState.score[gameState.history.turn as keyof typeof gameState.score]
             },
+            passed_turn: 0,
             current_question: prevState.history.is_correct ? prevState.current_question - 1 : prevState.current_question,
-            wrong_answers: gameState.wrong_answers.filter((answer) => answer !== gameState.history.wrong_answer_index)
+            wrong_answers: prevState.wrong_answers.filter((answer) => answer !== prevState.history.wrong_answer_index)
         }));
-        
+
         setCanGoBack(false);
     }
 
@@ -362,7 +401,6 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     useEffect(() => {
     }, [gameState])
 
-    console.log('gameState', modal)
     return (
         <FullScreen handle={handle}>
             <Head title="Quiz" />
