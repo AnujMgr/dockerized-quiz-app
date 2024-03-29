@@ -16,7 +16,6 @@ import Header from '@components/Quiz/Header';
 import Question from '@components/Quiz/Question';
 import Options from '@components/Quiz/Options';
 import Footer from '@components/Quiz/Footer';
-import PointAnimation from '@components/Quiz/PointAnimation';
 
 export default function Quiz({ data }: { data: QuestionT[] }) {
     const questions = data;
@@ -75,14 +74,19 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     const handleAnswer = (answer: string) => {
         setCanGoBack(true);
 
+        if (getRoundType() == 'rapid_fire') {
+            setRapidCount(rapidCount + 1);
+        }
+
         if (answer == getCurrentQuestion().answer) {
             handleCorrectAnswer(); // Handle the correct answer
+
             if (getRoundType() !== 'rapid_fire') {
                 setModal({ ...modal, open: true, answer: true }); // Show the correct answer modal
+                return;
             }
         } else {
             handleWrongAnswer(answer);
-            return;
         }
 
         if (checkGameOver()) {
@@ -95,20 +99,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
             return;
         }
 
-        if (getRoundType() == 'rapid_fire') {
-            setRapidCount(rapidCount + 1);
-            checkNextRapidRoundTurn();
-
-            if (answer == getCurrentQuestion().answer) {
-                handleCorrectAnswer(); // Handle the correct answer
-                setGameState(prevState => ({ ...prevState, current_question: prevState.current_question + 1 }))
-            } else {
-                handleWrongAnswer(answer);
-            }
-            return;
-        }
-
-
+        checkNextRapidRoundTurn();
     }
 
     const checkRoundOver = () => {
@@ -353,6 +344,10 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         return Parser().parse(getCurrentQuestion()?.question)
     }
 
+    const getQuestionImage = () => {
+        return getCurrentQuestion()?.image
+    }
+
     const getTotalQuestions = () => {
         return questions[gameState.round - 1].questions.length
     }
@@ -398,13 +393,9 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         document.body.requestFullscreen();
     }, []);
 
-    useEffect(() => {
-    }, [gameState])
-
     return (
         <FullScreen handle={handle}>
             <Head title="Quiz" />
-
 
             {started &&
                 <Fragment>
@@ -413,9 +404,9 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     <section className='container mx-auto mb-4'>
                         <div className='shadow-lg text-white bg-[#041328] mt-6 p-4 rounded-lg'>
                             <div className="flex justify-between">
-                                <Question current_question={gameState.current_question} question={getQuestion()} total_questions={getTotalQuestions()} />
+                                <Question image={getQuestionImage()} current_question={gameState.current_question} question={getQuestion()} total_questions={getTotalQuestions()} />
 
-                                <div className='min-w-[16rem] flex items-center justify-center'>
+                                <div className='min-w-[16rem] flex items-center justify-center self-start'>
                                     <div className='rounded-full overflow-hidden bg-indigo-900'>
                                         <CountdownCircleTimer
                                             isPlaying={!modal.open}
@@ -459,10 +450,10 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     </section>
                 </Fragment>
             }
-            {
+            {/* {
                 getRoundType() == 'rapid_fire' &&
                 <PointAnimation isVisible={isCorrect} />
-            }
+            } */}
 
             <Modal show={modal.open}>
                 <section className='container mx-auto max-w-3xl'>

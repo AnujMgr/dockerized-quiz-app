@@ -1,8 +1,11 @@
-import { Head, Link } from '@inertiajs/react'
+import { Head, Link, router } from '@inertiajs/react'
 import Guest from '@layouts/GuestLayout'
 import { useEffect, useLayoutEffect } from 'react';
 
 function Home() {
+  const logOut = () => {
+    router.post('/logout')
+  }
   return (
     <>
       <Head title="Welcome" />
@@ -17,6 +20,11 @@ function Home() {
                 Start
               </button>
             </Link>
+
+
+            <button onClick={logOut} className='!mb-8 secondary-font text-2xl mx-auto bg-indigo-850 px-10 py-6 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-indigo-800 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
+              Quit
+            </button>
           </div>
         </section>
       </div>

@@ -30,26 +30,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'phpVersion' => PHP_VERSION,
         ]);
     });
-
     Route::get('/quiz', [QuizController::class, 'show'])->name('quiz');
+});
 
-    Route::prefix('admin')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'is_admin']], function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
-        Route::get('/questions', [QuestionController::class, 'questions'])->name('admin.questions');
-        Route::get('/questions/create', [QuestionController::class, 'create'])->name('admin.questions.create');
-        Route::get('/questions/{question}', [QuestionController::class, 'edit'])->name('admin.questions.edit');
-        Route::post('/questions', [QuestionController::class, 'store'])->name('admin.questions.store');
-        Route::delete('/questions/{question}', [QuestionController::class, 'destroy'])->name('admin.questions.destroy');
-        Route::put('/questions/{question}', [QuestionController::class, 'update'])->name('admin.questions.update');
+    Route::get('/questions', [QuestionController::class, 'questions'])->name('admin.questions');
+    Route::get('/questions/create', [QuestionController::class, 'create'])->name('admin.questions.create');
+    Route::get('/questions/{question}', [QuestionController::class, 'edit'])->name('admin.questions.edit');
+    Route::post('/questions', [QuestionController::class, 'store'])->name('admin.questions.store');
+    Route::delete('/questions/{question}', [QuestionController::class, 'destroy'])->name('admin.questions.destroy');
+    Route::put('/questions/{question}', [QuestionController::class, 'update'])->name('admin.questions.update');
 
-        Route::get('/rounds', [RoundController::class, 'index'])->name('admin.rounds');
-        Route::get('/rounds/create', [RoundController::class, 'create'])->name('admin.rounds.create');
-        Route::get('/rounds/{round}', [RoundController::class, 'edit'])->name('admin.rounds.edit');
-        Route::post('/rounds', [RoundController::class, 'store'])->name('admin.rounds.store');
-        Route::delete('/rounds/{round}', [RoundController::class, 'destroy'])->name('admin.rounds.destroy');
-        Route::put('/rounds/{round}', [RoundController::class, 'update'])->name('admin.rounds.update');
-    });
+    Route::get('/rounds', [RoundController::class, 'index'])->name('admin.rounds');
+    Route::get('/rounds/create', [RoundController::class, 'create'])->name('admin.rounds.create');
+    Route::get('/rounds/{round}', [RoundController::class, 'edit'])->name('admin.rounds.edit');
+    Route::post('/rounds', [RoundController::class, 'store'])->name('admin.rounds.store');
+    Route::delete('/rounds/{round}', [RoundController::class, 'destroy'])->name('admin.rounds.destroy');
+    Route::put('/rounds/{round}', [RoundController::class, 'update'])->name('admin.rounds.update');
 });
 
 Route::middleware('auth')->group(function () {

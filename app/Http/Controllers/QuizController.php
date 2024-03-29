@@ -14,7 +14,8 @@ class QuizController extends Controller
         $data = [];
         foreach ($rounds as $index => $round) {
             $no_of_questions = $round->type == 'rapid_fire' ? 20 : 8;
-            $questions = Question::where('round_id', $round->id)->take($no_of_questions)->get();
+            // take random questions
+            $questions = Question::where('round_id', $round->id)->inRandomOrder()->take($no_of_questions)->get();
             $round->questions = $questions;
             $questionData = [];
 
@@ -23,6 +24,8 @@ class QuizController extends Controller
                     'question' => $question->question,
                     'options' => $question->options,
                     'answer' => $question->options[$question->answer],
+                    // image with full path
+                    'image' => $question->image ? asset('storage/' . $question->image) : null,
                 ];
                 array_push($questionData, $q_data);
             }

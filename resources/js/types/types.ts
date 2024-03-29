@@ -25,6 +25,7 @@ interface QuestionItemT {
   question: string;
   options: Array<string>;
   answer: string;
+  image: string;
 }
 
 
