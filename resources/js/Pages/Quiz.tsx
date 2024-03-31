@@ -16,6 +16,7 @@ import Header from '@components/Quiz/Header';
 import Question from '@components/Quiz/Question';
 import Options from '@components/Quiz/Options';
 import Footer from '@components/Quiz/Footer';
+import PointAnimation from '@components/Quiz/PointAnimation';
 
 export default function Quiz({ data }: { data: QuestionT[] }) {
     const questions = data;
@@ -36,9 +37,10 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         next_rapid_round: false,
     }
 
+    const [isVisible, setIsVisible] = useState(false);
+    const [answer, setAnswer] = useState('');
     const [rapidCount, setRapidCount] = useState(1);
     const [started, setStarted] = useState(false); // Used to determine if the game has started or not
-    const [isCorrect, setIsCorrect] = useState(false); // Used to determine if the answer is correct or not
     const [key, setKey] = useState(0); // Used to reset the countdown timer
     const [canGoBack, setCanGoBack] = useState(false); // Used to determine if the user can go back or not
     const [modal, setModal] = useState({
@@ -46,7 +48,6 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         open: true,
         is_new_round: true,
     });
-    const handle = useFullScreenHandle();
 
     const [gameState, setGameState] = useState({
         round: 1,
@@ -72,21 +73,30 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     })
 
     const handleAnswer = (answer: string) => {
-        setCanGoBack(true);
+        setCanGoBack(true); // Can restore back to previous point
+        setAnswer(answer);
 
+        // update the counter for rapid_firer
         if (getRoundType() == 'rapid_fire') {
             setRapidCount(rapidCount + 1);
         }
 
+        // if answer is
         if (answer == getCurrentQuestion().answer) {
             handleCorrectAnswer(); // Handle the correct answer
+            updateNextQuestion();
 
             if (getRoundType() !== 'rapid_fire') {
                 setModal({ ...modal, open: true, answer: true }); // Show the correct answer modal
                 return;
             }
         } else {
-            handleWrongAnswer(answer);
+            if (getRoundType() == 'rapid_fire') {
+                updateNextQuestion();
+                setIsVisible(false);
+            } else {
+                handleWrongAnswer(answer);
+            }
         }
 
         if (checkGameOver()) {
@@ -100,6 +110,25 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         }
 
         checkNextRapidRoundTurn();
+    }
+
+    const handleNext = () => {
+        if (checkRoundOver()) {
+            setModal({ ...DEFAULT_MODAL_STATE, open: true, round_over: true })
+            return;
+        }
+
+        setModal(DEFAULT_MODAL_STATE)
+        setKey(prevKey => prevKey + 1); // Reset the countdown timer
+        setGameState(prevState => ({
+            ...prevState,
+            prev_turn: '',
+            turn: getNextTurn(true),
+            wrong_answers: [],
+            passed_turn: 0,
+            // current_question: getRoundType() == 'rapid_fire' ? prevState.current_question : prevState.current_question + 1,
+            time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME
+        }));
     }
 
     const checkRoundOver = () => {
@@ -118,41 +147,10 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
 
     // To check if the current team rapid round is over
     const checkNextRapidRoundTurn = () => {
-        if (rapidCount % 5 == 0) {
+        if (rapidCount == 5) {
+            setRapidCount(1);
             setModal({ ...DEFAULT_MODAL_STATE, open: true, next_rapid_round: true });
         }
-    }
-
-    const handleNextQuestion = () => {
-        if (checkRoundOver()) {
-            setModal({ ...DEFAULT_MODAL_STATE, open: true, round_over: true })
-            return;
-        }
-
-        // setRapidCount(1);
-        setModal(DEFAULT_MODAL_STATE)
-        setKey(prevKey => prevKey + 1); // Reset the countdown timer
-        setIsCorrect(false); // Reset the isCorrect state
-        setGameState(prevState => ({
-            ...prevState,
-            prev_turn: '',
-            turn: getNextTurn(true),
-            wrong_answers: [],
-            passed_turn: 0,
-            current_question: getRoundType() == 'rapid_fire' ? prevState.current_question : prevState.current_question + 1,
-            time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME
-        }));
-        // setGameState(prevState => ({
-        //     ...prevState,
-        //     prev_turn: '',
-        //     turn: getNextTurn(true),
-        //     wrong_answers: [],
-        //     passed_turn: 0,
-        //     current_question: getRoundType() == 'rapid_fire' ? prevState.current_question : prevState.current_question + 1,
-        //     time: getRoundType() == 'rapid_fire' ? 120 : ROUND_TIME
-        // }));
-        // setIsCorrect(false); // Reset the isCorrect state
-        // }
     }
 
     const handleCorrectAnswer = () => {
@@ -164,6 +162,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     [prevState.turn]: prevState.score[prevState.turn as keyof typeof prevState.score] + 5
                 }
             }));
+            setIsVisible(true);
         } else {
             setGameState(prevState => ({
                 ...prevState,
@@ -182,7 +181,13 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                 }
             }))
         }
-        setIsCorrect(true);
+    }
+
+    const updateNextQuestion = () => {
+        setGameState(prevState => ({
+            ...prevState,
+            current_question: prevState.current_question + 1
+        }))
     }
 
     const handleWrongAnswer = (answer: string) => {
@@ -196,13 +201,6 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
             point: 0,
             wrong_answer_index: index,
             passed_turn: gameState.passed_turn
-        }
-
-        if (getRoundType() == 'rapid_fire') {
-            if (gameState.current_question !== 20) {
-                setGameState(prevState => ({ ...prevState, current_question: prevState.current_question + 1 }))
-            }
-            return;
         }
 
         setGameState(prevState => {
@@ -264,7 +262,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
 
     const getNextTurn = (isNewQuestion?: boolean) => {
         const turn = (isNewQuestion && gameState.prev_turn) ? gameState.prev_turn : gameState.turn;
-        if (gameState.round == 1 || gameState.round == 3 || getRoundType() == 'rapid_fire') {
+        if (gameState.round % 2 !== 0 || getRoundType() == 'rapid_fire') {
             if (turn === 'A') {
                 return 'B'
             } else if (turn === 'B') {
@@ -344,6 +342,10 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         return Parser().parse(getCurrentQuestion()?.question)
     }
 
+    const getAnswer = () => {
+        return getCurrentQuestion()?.answer
+    }
+
     const getQuestionImage = () => {
         return getCurrentQuestion()?.image
     }
@@ -394,7 +396,8 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     }, []);
 
     return (
-        <FullScreen handle={handle}>
+        // <FullScreen handle={handle}>
+        <div className='overflow-auto h-full'>
             <Head title="Quiz" />
 
             {started &&
@@ -419,6 +422,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                                             onComplete={() => {
                                                 if (getRoundType() == 'rapid_fire') {
                                                     setModal({ ...modal, open: true, next_rapid_round: true });
+                                                    setRapidCount(1);
                                                 } else {
                                                     setModal({ ...modal, open: true, time_up: true });
                                                 }
@@ -450,29 +454,27 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     </section>
                 </Fragment>
             }
-            {/* {
-                getRoundType() == 'rapid_fire' &&
-                <PointAnimation isVisible={isCorrect} />
-            } */}
+
+            <PointAnimation current_question={gameState.current_question} isVisible={isVisible} />
 
             <Modal show={modal.open}>
                 <section className='container mx-auto max-w-3xl'>
-                    {modal.answer && <AnswerResult gameState={gameState} isCorrect={isCorrect} handleNextRound={handleNextRound} handleNextQuestion={handleNextQuestion} />}
-                    {modal.time_up && <TimeUp handleNextQuestion={handleNextQuestion} />}
+                    {modal.answer && <AnswerResult nextTurn={getNextTurn()} totalQuestions={getTotalQuestions()} gameState={gameState} handleNext={handleNext} />}
+                    {modal.time_up && <TimeUp nextTurn={getNextTurn()} handleNextQuestion={handleNext} />}
                     {modal.round_over && <RoundOver gameState={gameState} handleNextRound={handleNextRound} />}
-                    {modal.is_new_round && <NewRound totalQuestions={questions[gameState.round - 1].total_questions} roundName={getRoundName()} roundDescription={getRoundDescription()} handleStartRound={handleStartRound} />}
-                    {modal.show_answer && <ShowAnswer gameState={gameState} answer={questions[gameState.round - 1].questions[gameState.current_question - 1].answer} handleNextRound={handleNextRound} handleNextQuestion={handleNextQuestion} />}
+                    {modal.is_new_round && <NewRound totalQuestions={getTotalQuestions()} roundName={getRoundName()} roundDescription={getRoundDescription()} handleStartRound={handleStartRound} />}
+                    {modal.show_answer && <ShowAnswer gameState={gameState} answer={getAnswer()} handleNext={handleNext} />}
                     {modal.end_game && <GameOver gameState={gameState} />}
 
                     {modal.next_rapid_round &&
                         <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
                             {
-                                gameState.current_question !== 20 && <p className='text-center secondary-font text-lg mb-6'>
+                                gameState.current_question !== getTotalQuestions() && <p className='text-center secondary-font text-2xl mb-6'>
                                     Next Turn : {getNextTurn()}
                                 </p>
                             }
                             {
-                                <button onClick={() => handleNextQuestion()} className='secondary-font text-3xl mx-auto bg-indigo-950 px-14 py-4 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
+                                <button onClick={() => handleNext()} className='secondary-font text-3xl mx-auto bg-indigo-950 px-14 py-4 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
                                     Next
                                 </button>
                             }
@@ -480,7 +482,8 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     }
                 </section>
             </Modal>
-        </FullScreen>
+        </div>
+        // </FullScreen>
     );
 }
 
