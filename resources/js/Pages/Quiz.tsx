@@ -123,7 +123,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         setGameState(prevState => ({
             ...prevState,
             prev_turn: '',
-            turn: getNextTurn(true),
+            turn: getTurn(true),
             wrong_answers: [],
             passed_turn: 0,
             // current_question: getRoundType() == 'rapid_fire' ? prevState.current_question : prevState.current_question + 1,
@@ -217,7 +217,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                 return {
                     ...newState,
                     time: 30, // passed turn time
-                    turn: getNextTurn(),
+                    turn: getTurn(),
                     prev_turn: currentTurn,
                     passed_turn: newState.passed_turn + 1
                 }
@@ -234,7 +234,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                 return {
                     ...newState,
                     time: 30, // passed turn time
-                    turn: getNextTurn(),
+                    turn: getTurn(),
                     passed_turn: newState.passed_turn + 1
                 }
             }
@@ -259,8 +259,8 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         }
         setModal({ ...DEFAULT_MODAL_STATE, open: true, is_new_round: true });
     }
-
-    const getNextTurn = (isNewQuestion?: boolean) => {
+    
+    const getTurn = (isNewQuestion?: boolean) => {
         const turn = (isNewQuestion && gameState.prev_turn) ? gameState.prev_turn : gameState.turn;
         if (gameState.round % 2 !== 0 || getRoundType() == 'rapid_fire') {
             if (turn === 'A') {
@@ -292,7 +292,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
             setGameState(prevState => ({
                 ...prevState,
                 time: 30, // passed turn time
-                turn: getNextTurn(),
+                turn: getTurn(),
                 prev_turn: currentTurn,
                 passed_turn: gameState.passed_turn + 1
             }))
@@ -309,7 +309,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
             setGameState({
                 ...gameState,
                 time: 30, // passed turn time
-                turn: getNextTurn(),
+                turn: getTurn(),
                 passed_turn: gameState.passed_turn + 1
             })
             setKey(prevKey => prevKey + 1);
@@ -459,8 +459,8 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
 
             <Modal show={modal.open}>
                 <section className='container mx-auto max-w-3xl'>
-                    {modal.answer && <AnswerResult nextTurn={getNextTurn()} totalQuestions={getTotalQuestions()} gameState={gameState} handleNext={handleNext} />}
-                    {modal.time_up && <TimeUp nextTurn={getNextTurn()} handleNextQuestion={handleNext} />}
+                    {modal.answer && <AnswerResult nextTurn={getTurn(true)} totalQuestions={getTotalQuestions()} gameState={gameState} handleNext={handleNext} />}
+                    {modal.time_up && <TimeUp nextTurn={getTurn(true)} handleNextQuestion={handleNext} />}
                     {modal.round_over && <RoundOver gameState={gameState} handleNextRound={handleNextRound} />}
                     {modal.is_new_round && <NewRound totalQuestions={getTotalQuestions()} roundName={getRoundName()} roundDescription={getRoundDescription()} handleStartRound={handleStartRound} />}
                     {modal.show_answer && <ShowAnswer gameState={gameState} answer={getAnswer()} handleNext={handleNext} />}
@@ -470,7 +470,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                         <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
                             {
                                 gameState.current_question !== getTotalQuestions() && <p className='text-center secondary-font text-2xl mb-6'>
-                                    Next Turn : {getNextTurn()}
+                                    Next Turn : {getTurn(true)}
                                 </p>
                             }
                             {
