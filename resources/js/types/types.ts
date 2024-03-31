@@ -1,8 +1,25 @@
+// import { ActionType } from "./constants";
+
 interface GameStateT {
   round: number;
+  round_name: string;
+  round_type: 'multiple_choice' | 'rapid_fire';
+
+  question: string;
+  question_image: string | null;
+  total_question: number;
   current_question: number;
+  current_question_index: number;
+  options: string[];
+
+  answer_index: number;
+  wrong_answers: Array<number>;
+  can_go_back: boolean;
+
   turn: string;
+  prev_turn: string;
   passed_turn: number;
+
   time: number;
   score: {
     A: number;
@@ -10,6 +27,15 @@ interface GameStateT {
     C: number;
     D: number;
   };
+  history: {
+    is_correct: boolean;
+    turn: string;
+    point: number;
+    wrong_answer_index: number;
+    passed_turn: number;
+  },
+
+  dispatch: React.Dispatch<ActionTypeT>; // Dispatcher function for state updates
 }
 
 interface QuestionT {
@@ -28,29 +54,18 @@ interface QuestionItemT {
   image: string;
 }
 
+interface ActionTypeT {
+  type: string;
+  payload?: any; // Optional payload for the action
+}
 
-// {
-//   round: 1,
-//   type: 'multiple_choice',
-//   round_name: 'Geography Round',
-//   round_description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-//   questions: [
-//       {
-//           question: 'What is the caiptal of Nigeria',
-//           options: ['Lagos', 'Abuja', 'Kano', 'Ibadan', 'Kaduna'],
-//           answer: 'Abuja'
-//       },
-
-// round: 1,
-// round_name: 'Physics Round',
-// round_description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-// current_question: 1,
-// turn: 'A',
-// passed_turn: 0,
-// time: ROUND_TIME,
-// score: {
-//     A: 0,
-//     B: 0,
-//     C: 0,
-//     D: 0,
-// }
+// export type ActionType =
+//   | { type: 'SET_CURRENT_ANSWER'; payload: number }
+//   | { type: 'SET_CURRENT_QUESTION'; payload: string }
+//   | { type: 'SET_CURRENT_ROUND'; payload: string }
+//   | { type: 'SET_CURRENT_QUESTION_INDEX'; payload: number }
+//   | { type: 'SET_CURRENT_TIME'; payload: number }
+//   | { type: 'SET_CURRENT_WRONG_ANSWERS'; payload: number[] }
+//   | { type: 'SET_CURRENT_SCORE'; payload: GameStateT['score'] }
+//   | { type: 'SET_CURRENT_HISTORY'; payload: GameStateT['history'] }
+//   | { type: 'SET_PREV_TURN'; payload: string };
