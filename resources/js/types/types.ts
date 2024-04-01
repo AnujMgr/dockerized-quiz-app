@@ -6,13 +6,12 @@ interface GameStateT {
   round_type: 'multiple_choice' | 'rapid_fire';
 
   question: string;
-  question_image: string | null;
-  total_question: number;
-  current_question: number;
-  current_question_index: number;
   options: string[];
+  answer: string;
+  total_question: number;
+  question_image: string | null;
+  current_question_index: number;
 
-  answer_index: number;
   wrong_answers: Array<number>;
   can_go_back: boolean;
 
@@ -21,6 +20,8 @@ interface GameStateT {
   passed_turn: number;
 
   time: number;
+  resetKey: number; // Key to reset the timer
+
   score: {
     A: number;
     B: number;
@@ -34,6 +35,10 @@ interface GameStateT {
     wrong_answer_index: number;
     passed_turn: number;
   },
+  modal: {
+    is_open: boolean;
+    type: '' | 'correct' | 'roundOver' | 'timeUp' | 'newRound' | 'gameOver' | 'revealAnswer' | 'nextRapidFire';
+  }
 
   dispatch: React.Dispatch<ActionTypeT>; // Dispatcher function for state updates
 }

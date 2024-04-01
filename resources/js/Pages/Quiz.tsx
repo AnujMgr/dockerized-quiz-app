@@ -16,7 +16,7 @@ import Header from '@components/Quiz/Header';
 import Question from '@components/Quiz/Question';
 import Options from '@components/Quiz/Options';
 import Footer from '@components/Quiz/Footer';
-import QuizContext from '../utils/Context/QuizContext';
+import QuizContext, { QuizDispatchContext } from '../utils/Context/QuizContext';
 import quizReducer from '../utils/Reducers/QuizReducer';
 import { initialGameState } from '../utils/state';
 // import { initialGameState } from '../utils/Actions/Actions';
@@ -414,12 +414,28 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
     // }
 
     useEffect(() => {
+        if (data.length === 0) alert('No questions found');
+        if (data[0].questions.length === 0) alert('No questions found');
+
+        dispatch({
+            type: 'START_GAME', payload: {
+                question: data[0].questions[0].question,
+                answer: data[0].questions[0].answer,
+                round: 1,
+                round_name: data[0].round_name,
+                round_type: data[0].type,
+                total_question: data[0].total_questions,
+                options: data[0].questions[0].options,
+                time: 60
+            }
+        });
         setStarted(true);
         document.body.requestFullscreen();
     }, []);
 
     return (
         <QuizContext.Provider value={{ ...state, dispatch }}>
+            {/* <QuizDispatchContext.Provider value={dispatch}> */}
             <FullScreen handle={handle}>
                 <Head title="Quiz" />
 
@@ -503,6 +519,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     </section>
                 </Modal> */}
             </FullScreen>
+            {/* </QuizDispatchContext.Provider> */}
         </QuizContext.Provider>
     );
 }

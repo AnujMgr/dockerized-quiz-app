@@ -4,6 +4,7 @@ import QuizContext from "resources/js/utils/Context/QuizContext";
 function Header() {
   // { round_name, score, turn }: { round_name: string, score: { A: number, B: number, C: number, D: number }, turn: string }
   const state = useContext(QuizContext);
+  console.log("header", state);
 
   return (
     <section className='container mx-auto pt-4'>

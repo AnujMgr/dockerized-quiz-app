@@ -8,7 +8,6 @@ export const initialGameState: GameStateT = {
   question: '',
   question_image: null,
   total_question: 8,
-  current_question: 1,
   current_question_index: 0,
   options: ['', '', '', ''],
   can_go_back: false,
@@ -17,10 +16,12 @@ export const initialGameState: GameStateT = {
   prev_turn: '',
   passed_turn: 0,
 
-  answer_index: 0,
+  answer: '',
   wrong_answers: [] as number[],
 
   time: ROUND_TIME,
+  resetKey: 0,
+
   score: {
     A: 0,
     B: 0,
@@ -33,6 +34,11 @@ export const initialGameState: GameStateT = {
     point: 0,
     wrong_answer_index: 0,
     passed_turn: 0,
+  },
+
+  modal: {
+    is_open: false,
+    type: '',
   },
 
   dispatch: ({ type: ActionTypeT, payload: any }) => {

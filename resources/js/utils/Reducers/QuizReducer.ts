@@ -1,73 +1,87 @@
 // template from https://github.com/ZhangMYihua/useReducer-example
 // reducer pattern https://github.com/shlee-mz/quiz/blob/master/src/reducers/QuizReducer.js
-import { SET_CURRENT_ANSWER, SET_CURRENT_HISTORY, SET_CURRENT_QUESTION, SET_CURRENT_QUESTION_INDEX, SET_CURRENT_ROUND, SET_CURRENT_SCORE, SET_CURRENT_TIME, SET_CURRENT_WRONG_ANSWERS, SET_PREV_TURN } from "../../types/constants";
-type ActionType =
-  | { type: 'SET_CURRENT_ANSWER'; payload: number }
-  | { type: 'SET_CURRENT_QUESTION'; payload: string }
-  | { type: 'SET_CURRENT_ROUND'; payload: string }
-  | { type: 'SET_CURRENT_QUESTION_INDEX'; payload: number }
-  | { type: 'SET_CURRENT_TIME'; payload: number }
-  | { type: 'SET_CURRENT_WRONG_ANSWERS'; payload: number[] }
-  | { type: 'SET_CURRENT_SCORE'; payload: GameStateT['score'] }
-  | { type: 'SET_CURRENT_HISTORY'; payload: GameStateT['history'] }
-  | { type: 'SET_PREV_TURN'; payload: string };
+
+import { PASSED_POINT, POINT, RAPID_FIRE_POINT } from "resources/js/types/constants";
 
 export default function quizReducer(state: GameStateT, action: ActionTypeT): GameStateT {
   switch (action.type) {
-    case SET_CURRENT_ANSWER:
+    case 'START_GAME':
       return {
         ...state,
-        answer_index: action.payload,
+        question: action.payload.question,
+        answer: action.payload.answer,
+
+        round: action.payload.round,
+        round_name: action.payload.round_name,
+        round_type: action.payload.round_type,
+        total_question: action.payload.total_question,
+        current_question_index: 1,
+        options: action.payload.options,
+        can_go_back: false,
+        time: action.payload.time,
       };
 
-    case SET_CURRENT_QUESTION:
+    case 'CORRECT_ANSWER':
+      const roundType = state.round_type;
+      const point = roundType === 'rapid_fire' ? RAPID_FIRE_POINT : state.passed_turn ? PASSED_POINT : POINT;
+
       return {
         ...state,
-        question: action.payload
+        score: {
+          ...state.score,
+          [state.turn]: state.score[state.turn as keyof typeof state.score] + point,
+        },
+        // turn: getNextTurn(true, state),
+        history: {
+          ...state.history,
+          is_correct: true,
+          turn: state.turn,
+          point,
+        },
+        modal: {
+          is_open: true,
+          type: 'correct',
+        }
       };
 
-    case SET_CURRENT_ROUND:
+    case 'WRONG_ANSWER':
       return {
         ...state,
-        question: action.payload
+        wrong_answers: [...state.wrong_answers, action.payload],
+        history: {
+          ...state.history,
+          is_correct: false,
+          wrong_answer_index: action.payload,
+        },
+        turn: getNextTurn(false, state),
       };
 
-    case SET_CURRENT_QUESTION_INDEX:
-      return {
-        ...state,
-        current_question_index: action.payload,
-      };
-
-    case SET_CURRENT_TIME:
-      return {
-        ...state,
-        time: action.payload,
-      };
-
-    case SET_CURRENT_WRONG_ANSWERS:
-      return {
-        ...state,
-        wrong_answers: action.payload,
-      };
-
-    case SET_CURRENT_SCORE:
-      return {
-        ...state,
-        score: action.payload,
-      };
-
-    case SET_CURRENT_HISTORY:
-      return {
-        ...state,
-        history: action.payload,
-      };
-
-    case SET_PREV_TURN:
-      return {
-        ...state,
-        prev_turn: action.payload,
-      };
     default:
       return state;
+  }
+}
+
+const getNextTurn = (isNewQuestion: boolean, gameState: GameStateT) => {
+  const turn = (isNewQuestion && gameState.prev_turn) ? gameState.prev_turn : gameState.turn;
+  if (gameState.round % 2 !== 0 || gameState.round_type == 'rapid_fire') {
+    if (turn === 'A') {
+      return 'B'
+    } else if (turn === 'B') {
+      return 'C'
+    } else if (turn === 'C') {
+      return 'D'
+    } else {
+      return 'A'
+    }
+  } else {
+    if (turn === 'D') {
+      return 'C'
+    } else if (turn === 'C') {
+      return 'B'
+    } else if (turn === 'B') {
+      return 'A'
+    } else {
+      return 'D'
+    }
   }
 }

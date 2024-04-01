@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { Parser } from 'html-to-react';
 import QuizContext from "resources/js/utils/Context/QuizContext";
 
 function Question() {
@@ -9,7 +10,7 @@ function Question() {
     <div className='flex gap-y-8 flex-col flex-1'>
       <div className='flex'>
         <div className='border border-indigo-500 rounded-md px-4 py-1'>
-          QUESTION {(state.current_question) + " / " + (state.total_question)}
+          QUESTION {(state.current_question_index) + " / " + (state.total_question)}
         </div>
       </div>
       <div>
@@ -18,7 +19,7 @@ function Question() {
         }
       </div>
       <div className='text-3xl font-semibold flex gap-2'>
-        {(state.current_question)}. {state.question}
+        {(state.current_question_index)}. {Parser().parse(state.question)}
       </div>
     </div>
   )
