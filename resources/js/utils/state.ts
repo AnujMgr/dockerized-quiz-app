@@ -6,6 +6,7 @@ export const initialGameState: GameStateT = {
   round_type: 'multiple_choice',
 
   question: '',
+  questionData: [],
   question_image: null,
   total_question: 8,
   current_question_index: 0,

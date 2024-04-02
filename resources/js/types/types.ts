@@ -5,6 +5,7 @@ interface GameStateT {
   round_name: string;
   round_type: 'multiple_choice' | 'rapid_fire';
 
+  questionData: QuestionT[];
   question: string;
   options: string[];
   answer: string;
@@ -45,7 +46,7 @@ interface GameStateT {
 
 interface QuestionT {
   round: number;
-  type: string;
+  type: 'multiple_choice' | 'rapid_fire';
   round_name: string;
   round_description: string;
   total_questions: number;

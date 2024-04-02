@@ -1,0 +1,30 @@
+import { useContext } from 'react'
+import QuizContext from '../utils/Context/QuizContext';
+import { getNextTurn } from '../utils/Reducers/QuizReducer';
+
+function NextRapidRound() {
+  const state = useContext(QuizContext);
+
+  const handleNext = () => {
+    state.dispatch({
+      type: 'NEXT_RAPID_TURN',
+    });
+  }
+
+  return (
+    <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
+      {
+        state.current_question_index !== state.questionData[state.round - 1].questions.length && <p className='text-center secondary-font text-lg mb-6'>
+          Next Turn : {getNextTurn(false, state)}
+        </p>
+      }
+      {
+        <button onClick={() => handleNext()} className='secondary-font text-3xl mx-auto bg-indigo-950 px-14 py-4 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
+          Next
+        </button>
+      }
+    </div>
+  )
+}
+
+export default NextRapidRound

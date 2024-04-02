@@ -5,6 +5,7 @@ export type ActionType =
   | { type: 'REVERT_BACK'; payload: any }
   | { type: 'NEXT_ROUND'; payload: any }
   | { type: 'PASS_TURN'; payload: any }
+  | { type: 'NEXT_RAPID_TURN'; payload: any }
 
 export const POINT = 10;
 export const PASSED_POINT = 5;

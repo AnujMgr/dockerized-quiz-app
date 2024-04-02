@@ -3,7 +3,6 @@ import { Parser } from 'html-to-react';
 import QuizContext from "resources/js/utils/Context/QuizContext";
 
 function Question() {
-  // { image, current_question, total_questions, question }: { image: string, current_question: number, total_questions: number, question: string }
   const state = useContext(QuizContext);
 
   return (

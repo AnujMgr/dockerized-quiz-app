@@ -19,6 +19,7 @@ import Footer from '@components/Quiz/Footer';
 import QuizContext, { QuizDispatchContext } from '../utils/Context/QuizContext';
 import quizReducer from '../utils/Reducers/QuizReducer';
 import { initialGameState } from '../utils/state';
+import { POINT } from '../types/constants';
 // import { initialGameState } from '../utils/Actions/Actions';
 
 export default function Quiz({ data }: { data: QuestionT[] }) {
@@ -418,7 +419,9 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         if (data[0].questions.length === 0) alert('No questions found');
 
         dispatch({
-            type: 'START_GAME', payload: {
+            type: 'START_GAME',
+            payload: {
+                questionData: data,
                 question: data[0].questions[0].question,
                 answer: data[0].questions[0].answer,
                 round: 1,
@@ -426,16 +429,15 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                 round_type: data[0].type,
                 total_question: data[0].total_questions,
                 options: data[0].questions[0].options,
-                time: 60
+                time: POINT
             }
         });
         setStarted(true);
         document.body.requestFullscreen();
-    }, []);
+    }, [data]);
 
     return (
         <QuizContext.Provider value={{ ...state, dispatch }}>
-            {/* <QuizDispatchContext.Provider value={dispatch}> */}
             <FullScreen handle={handle}>
                 <Head title="Quiz" />
 
@@ -492,7 +494,14 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                         </section>
                     </Fragment>
                 }
+                <Modal show={state.modal.is_open}>
+                    <section className='container mx-auto max-w-3xl'>
+                        {state.modal.type == 'correct' && <AnswerResult />}
 
+                        {state.modal.type == 'roundOver' && <RoundOver />}
+
+                    </section>
+                </Modal>
                 {/* <Modal show={modal.open}>
                     <section className='container mx-auto max-w-3xl'>
                         {modal.answer && <AnswerResult totalQuestions={getTotalQuestions()} gameState={gameState} handleNext={handleNext} />}
@@ -519,7 +528,6 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     </section>
                 </Modal> */}
             </FullScreen>
-            {/* </QuizDispatchContext.Provider> */}
         </QuizContext.Provider>
     );
 }
