@@ -1,4 +1,13 @@
-function TimeUp({ handleNextQuestion }: { handleNextQuestion: () => void }) {
+import { useContext } from "react"
+import { QuizDispatchContext } from "../utils/Context/QuizContext";
+
+function TimeUp() {
+  const dispatch = useContext(QuizDispatchContext);
+
+  const handleNextQuestion = () => {
+    dispatch({ type: 'NEXT_QUESTION' });
+  }
+
   return (
     <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
       <p className='text-center secondary-font text-2xl mb-8'>Time Up</p>

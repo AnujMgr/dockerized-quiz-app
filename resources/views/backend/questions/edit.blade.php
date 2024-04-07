@@ -48,7 +48,7 @@
     <label class="form-label">Round</label>
     <select name="round_id" class="form-control" required value={{ $question->round_id }}>
       @foreach($rounds as $round)
-      <option value="{{ $round->id }}">{{ $round->name }}</option>
+      <option value="{{ $round->id }}" {{ $round->id == $question->round_id ? 'selected' : '' }} >{{ $round->name }}</option>
       @endforeach
     </select>
   </div>

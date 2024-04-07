@@ -1,13 +1,11 @@
-import Modal from "@components/Modal";
 import { Fragment, useContext } from "react";
-import AnswerResult from "@components/AnswerResult";
-import QuizContext from "resources/js/utils/Context/QuizContext";
+import QuizContext, { QuizDispatchContext } from "resources/js/utils/Context/QuizContext";
 
 function Options() {
   // { options, wrongAnswers, handleAnswer }: { options: string[], wrongAnswers: number[], handleAnswer: (option: string) => void }
   const ALPHABET = ['A', 'B', 'C', 'D', 'E', 'F']
   const state = useContext(QuizContext);
-  const dispatch = state.dispatch;
+  const dispatch = useContext(QuizDispatchContext);
 
   const handleAnswer = (answer: string) => {
     if (state.answer === answer) {

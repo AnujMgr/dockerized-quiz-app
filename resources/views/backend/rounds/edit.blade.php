@@ -1,5 +1,16 @@
 @extends('layouts.app')
 
+@section('styles')
+<script>
+  tinymce.init({
+    selector: 'textarea',
+    menubar: false,
+    plugins: 'anchor autolink charmap codesample emoticons image link lists searchreplace table visualblocks wordcount linkchecker',
+    toolbar: ' blocks | bold italic | numlist bullist indent outdent | removeformat',
+  });
+</script>
+@endsection
+
 @section('body')
 
 <h1 class="mb-2 h4">Update Round</h1>
@@ -27,8 +38,8 @@
   <div class="mb-3">
     <label class="form-label">Type</label>
     <select name="type" class="form-control">
-      <option value="rapid_fire" selected>Rapid Fire</option>
-      <option value="multiple_choice">Multiple Choice</option>
+      <option value="rapid_fire" {{ $round->type == 'rapid_fire' ? 'selected' : '' }} >Rapid Fire</option>
+      <option value="multiple_choice" {{ $round->type == 'multiple_choice' ? 'selected' : '' }}>Multiple Choice</option>
     </select>
   </div>
 

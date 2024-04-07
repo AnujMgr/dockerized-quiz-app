@@ -1,13 +1,12 @@
 import { useContext } from "react";
-import QuizContext from "../utils/Context/QuizContext";
+import QuizContext, { QuizDispatchContext } from "../utils/Context/QuizContext";
 
 function RoundOver() {
   const state = useContext(QuizContext);
+  const dispatch = useContext(QuizDispatchContext);
 
   const handleNewRound = () => {
-    state.dispatch({
-      type: 'NEW_ROUND'
-    })
+    dispatch({ type: 'NEW_ROUND' })
   }
 
   return (

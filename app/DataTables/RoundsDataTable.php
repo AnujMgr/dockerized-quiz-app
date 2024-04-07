@@ -71,6 +71,9 @@ class RoundsDataTable extends DataTable
         return [
             Column::make('id'),
             Column::make('name'),
+            Column::make('type')->title('Type')->render('function() {
+                return data == "rapid_fire" ? "Rapid Fire" : "Multiple Choice";
+            }'),
             Column::make('created_at')->render('function() {
                 return new Date(data).toLocaleDateString();
             }'),

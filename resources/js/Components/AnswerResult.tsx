@@ -1,18 +1,15 @@
 import { useContext } from "react";
-import QuizContext from "../utils/Context/QuizContext";
+import QuizContext, { QuizDispatchContext } from "../utils/Context/QuizContext";
 
 function AnswerResult() {
   const state = useContext(QuizContext);
+  const dispatch = useContext(QuizDispatchContext);
   const handleNext = () => {
-    state.dispatch({
-      type: 'NEXT_QUESTION',
-    });
+    dispatch({ type: 'NEXT_QUESTION' });
   }
 
   const nextRound = () => {
-    state.dispatch({
-      type: 'NEXT_ROUND',
-    });
+    dispatch({ type: 'NEXT_ROUND' });
   }
 
   return (
@@ -23,7 +20,7 @@ function AnswerResult() {
       </p>
 
       {
-        state.current_question_index == (state.questionData[state.round - 1].questions.length) ?
+        (state.current_question_index + 1) == (state.questionData[state.round - 1].questions.length) ?
           <button onClick={() => nextRound()} className='secondary-font text-3xl mx-auto bg-indigo-950 px-14 py-4 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
             Show Score
           </button>

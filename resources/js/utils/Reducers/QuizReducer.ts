@@ -4,6 +4,9 @@
 import { PASSED_POINT, POINT, RAPID_FIRE_POINT } from "resources/js/types/constants";
 
 export default function quizReducer(state: GameStateT, action: ActionTypeT): GameStateT {
+  let roundType = state.round_type;
+  const point = roundType === 'rapid_fire' ? RAPID_FIRE_POINT : state.passed_turn ? PASSED_POINT : POINT;
+
   switch (action.type) {
     case 'START_GAME':
       return {
@@ -12,20 +15,14 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
         question: action.payload.question,
         answer: action.payload.answer,
 
-        round: action.payload.round,
         round_name: action.payload.round_name,
         round_type: action.payload.round_type,
         total_question: action.payload.total_question,
-        current_question_index: 1,
         options: action.payload.options,
         can_go_back: false,
-        time: action.payload.time,
       };
 
     case 'CORRECT_ANSWER':
-      const roundType = state.round_type;
-      const point = roundType === 'rapid_fire' ? RAPID_FIRE_POINT : state.passed_turn ? PASSED_POINT : POINT;
-
       return {
         ...state,
         wrong_answers: [],
@@ -43,8 +40,8 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
           point,
         },
         modal: {
-          is_open: roundType == 'rapid_fire' ? state.current_question_index === state.total_question : true,
-          type: 'correct',
+          is_open: roundType == 'rapid_fire' ? state.current_question_index + 1 === state.total_question : true,
+          type: handleModal(state)
         }
       };
 
@@ -57,10 +54,10 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
           is_correct: false,
           wrong_answer_index: action.payload,
         },
-        turn: getNextTurn(false, state),
+        turn: roundType ? getRapidTurn(state) : state.turn,
         modal: {
           is_open: state.wrong_answers.length == 3,
-          type: state.wrong_answers.length == 3 ? '' : 'revealAnswer',
+          type: state.wrong_answers.length == 3 ? '' : 'revealAnswer'
         }
       };
 
@@ -75,8 +72,8 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
         time: state.passed_turn ? PASSED_POINT : POINT,
         turn: getNextTurn(true, state),
         modal: {
-          is_open: state.current_question_index + 1 === state.total_question ? true : false,
-          type: state.current_question_index + 1 === state.total_question ? 'roundOver' : '',
+          is_open: (state.current_question_index + 1) === state.total_question ? true : false,
+          type: handleModal(state)
         }
       };
 
@@ -96,9 +93,9 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
         round_name: state.questionData[state.round].round_name,
         round_type: state.questionData[state.round].type,
         total_question: state.questionData[state.round - 1].total_questions,
-        current_question_index: 1,
+        current_question_index: 0,
         can_go_back: false,
-        time: state.round_type === 'rapid_fire' ? RAPID_FIRE_POINT : state.passed_turn ? PASSED_POINT : POINT,
+        time: roundType ? RAPID_FIRE_POINT : state.passed_turn ? PASSED_POINT : POINT,
         turn: getNextTurn(true, state),
         history: {
           is_correct: false,
@@ -126,19 +123,32 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
   }
 }
 
+const handleModal = (state: GameStateT) => {
+  if (state.round === state.questionData.length) {
+    return 'gameOver'
+  }
+  if ((state.current_question_index + 1) === state.total_question) {
+    return 'roundOver'
+  }
+  if (state.round_type !== 'rapid_fire') {
+    return 'correct'
+  }
+  return ''
+}
+
 const getRapidTurn = (gameState: GameStateT) => {
   const turn = gameState.turn;
-  const questions = gameState.questionData[gameState.round - 1].questions.length;
+  const questions = gameState.total_question;
   const perQuestion = questions / 4;
 
-  if (perQuestion == gameState.current_question_index + 1 && turn === 'A') {
+  if (perQuestion <= (gameState.current_question_index + 1) && turn === 'A') {
     return 'B'
-  } else if (perQuestion * 2 == gameState.current_question_index + 1 && turn === 'B') {
+  } else if ((perQuestion * 2) <= (gameState.current_question_index + 1) && turn === 'B') {
     return 'C'
-  } else if (perQuestion * 3 == gameState.current_question_index + 1 && turn === 'C') {
+  } else if ((perQuestion * 3) <= (gameState.current_question_index + 1) && turn === 'C') {
     return 'D'
   } else {
-    return 'A'
+    return turn
   }
 }
 

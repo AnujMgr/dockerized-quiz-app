@@ -41,7 +41,7 @@ interface GameStateT {
     type: '' | 'correct' | 'roundOver' | 'timeUp' | 'newRound' | 'gameOver' | 'revealAnswer' | 'nextRapidFire';
   }
 
-  dispatch: React.Dispatch<ActionTypeT>; // Dispatcher function for state updates
+  // dispatch: React.Dispatch<ActionTypeT>; // Dispatcher function for state updates
 }
 
 interface QuestionT {

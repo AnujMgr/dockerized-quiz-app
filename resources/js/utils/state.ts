@@ -42,7 +42,7 @@ export const initialGameState: GameStateT = {
     type: '',
   },
 
-  dispatch: ({ type: ActionTypeT, payload: any }) => {
-    // Implementation of dispatch function
-  },
+  // dispatch: ({ type: ActionTypeT, payload: any }) => {
+  //   // Implementation of dispatch function
+  // },
 }

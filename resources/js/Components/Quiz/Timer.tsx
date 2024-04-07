@@ -1,32 +1,35 @@
 import Modal from '@components/Modal';
 import TimeUp from '@components/TimeUp';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { CountdownCircleTimer } from 'react-countdown-circle-timer';
 import { Fragment } from 'react/jsx-runtime';
+import QuizContext, { QuizDispatchContext } from 'resources/js/utils/Context/QuizContext';
 
 function Timer() {
-  const [show, setShow] = useState(false);
-  const [nextRapidRound, setNextRapidRound] = useState(false);
-  const [timeUp, setTimeUp] = useState(false);
+  const state = useContext(QuizContext);
+  const dispatch = useContext(QuizDispatchContext);
+  // const [show, setShow] = useState(false);
+  // const [nextRapidRound, setNextRapidRound] = useState(false);
+  // const [timeUp, setTimeUp] = useState(false);
 
   return (
     <Fragment>
       <div className='rounded-full overflow-hidden bg-indigo-900'>
         <CountdownCircleTimer
-          isPlaying={!is_paused}
-          key={key}
-          duration={time}
+          isPlaying={!state.modal.is_open}
+          key={state.resetKey}
+          duration={state.time}
           size={140}
           strokeWidth={8}
           colors={['#edab40', '#F7B801', '#A30000', '#A30000']}
           colorsTime={[7, 5, 2, 0]}
           onComplete={() => {
-            if (round_type == 'rapid_fire') {
-              setShow(true);
-              setNextRapidRound(true);
+            if (state.round_type == 'rapid_fire') {
+              // setShow(true);
+              // setNextRapidRound(true);
             } else {
-              setShow(true);
-              setTimeUp(true);
+              // setShow(true);
+              // setTimeUp(true);
             }
           }}
         >
@@ -36,7 +39,7 @@ function Timer() {
 
             return <div className='flex flex-col justify-center items-center' role="timer" aria-live="assertive">
               <span className='text-sm text-gray-400 font-medium'>TEAM</span>
-              <p className='font-medium text-3xl my-1.5'>{turn}</p>
+              <p className='font-medium text-3xl my-1.5'>{state.turn}</p>
               <span className='font-semibold'>
                 {minutes}:{seconds}
               </span>
@@ -45,7 +48,7 @@ function Timer() {
         </CountdownCircleTimer>
 
       </div>
-      <Modal show={show}>
+      {/* <Modal show={show}>
         <section className='container mx-auto max-w-3xl'>
           <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
             {
@@ -65,7 +68,7 @@ function Timer() {
         </section>
 
         {timeUp && <TimeUp handleNextQuestion={handleNextQuestion} />}
-      </Modal>
+      </Modal> */}
     </Fragment>
   )
 }

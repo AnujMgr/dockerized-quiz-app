@@ -44,8 +44,8 @@ class RoundController extends Controller
             'description' => 'required',
             'type' => 'required|string|in:rapid_fire,multiple_choice',
         ]);
-
-        $round->update($request->all());
+        $data = $request->all();
+        $round->update($data);
 
         return redirect()->route('admin.rounds')
             ->with('success', 'Round updated successfully.');

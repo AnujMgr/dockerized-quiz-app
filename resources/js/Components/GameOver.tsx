@@ -1,20 +1,12 @@
-import { Fragment, useState } from 'react'
-import Confetti from 'react-confetti'
+import { Fragment, useContext, useState } from 'react'
+import QuizContext from '../utils/Context/QuizContext';
 
-function GameOver({ gameState }: { gameState: GameStateT }) {
-  const standing = Object.entries(gameState.score).sort((a, b) => b[1] - a[1])
-  const [showStandings, setShowStandings] = useState(false)
+function GameOver({ showStandings, setShowStandings }: { showStandings: boolean, setShowStandings: (show: boolean) => void }) {
+  const state = useContext(QuizContext);
+  const standing = Object.entries(state.score).sort((a, b) => b[1] - a[1])
+  // const [showStandings, setShowStandings] = useState(false)
   return (
     <Fragment>
-      {
-        <div className='fixed'>
-          <Confetti
-            run={showStandings}
-            width={window.innerWidth}
-            height={window.innerHeight}
-          />
-        </div>
-      }
 
       <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
 
