@@ -10,7 +10,8 @@ class QuizController extends Controller
 {
     public function show()
     {
-        $rounds = Round::all();
+        // order by date 
+        $rounds = Round::orderBy('updated_at', 'desc')->get();
         $data = [];
         foreach ($rounds as $index => $round) {
             $no_of_questions = $round->type == 'rapid_fire' ? 20 : 8;
