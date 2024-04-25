@@ -77,7 +77,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     }
 
                     {
-                        <div className='fixed top-0 bottom-0 left-0 right-0 w-full h-full z-[9999] overflow-hidden'>
+                        <div className='fixed top-0 bottom-0 left-0 right-0 w-full h-full z-[9999] overflow-hidden pointer-events-none'>
                             <Confetti
                                 run={showStandings}
                                 width={window.innerWidth}
