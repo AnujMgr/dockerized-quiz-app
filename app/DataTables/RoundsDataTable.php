@@ -51,7 +51,7 @@ class RoundsDataTable extends DataTable
             ->minifiedAjax()
             // ->dom('<"d-flex justify-content-between"lf>rtip')
             ->dom('<"d-flex justify-content-between"Bf>rt<"d-flex justify-content-between" <"d-flex align-items-baseline text-xs gap-2" li>p>')
-            ->orderBy(1)
+            ->orderBy(4)
             ->selectStyleSingle()
             ->buttons([
                 Button::make('excel')->text('Add Round')->titleAttr('Add Round')->className('btn btn-primary')->action('function() {

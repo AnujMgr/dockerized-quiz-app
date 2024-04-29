@@ -23,7 +23,6 @@
 
 <h1 class="mb-2 h4">Add Question</h1>
 
-
 @if(count($errors))
 <div class="form-group">
   <div class="alert alert-danger">

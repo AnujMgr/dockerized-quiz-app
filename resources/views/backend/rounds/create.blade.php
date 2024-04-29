@@ -35,6 +35,15 @@
   </div>
 
   <div class="mb-3">
+    <label class="form-label">Quiz</label>
+    <select name="quizes" class="form-control">
+      @foreach($quizes as $quiz)
+      <option value="{{ $quiz->id }}">{{ $quiz->name }}</option>
+      @endforeach
+    </select>
+  </div>
+
+  <div class="mb-3">
     <label class="form-label">Type</label>
     <select name="type" class="form-control">
       <option value="rapid_fire">Rapid Fire</option>

@@ -8,4 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Quiz extends Model
 {
     use HasFactory;
+
+    protected $fillable = ['name', 'description', 'status'];
+
+    public function rounds()
+    {
+        return $this->belongsToMany(Round::class);
+    }
 }

@@ -1,5 +1,16 @@
 @extends('layouts.app')
 
+@section('styles')
+<script>
+  tinymce.init({
+    selector: 'textarea',
+    menubar: false,
+    plugins: 'anchor autolink charmap codesample emoticons image link lists searchreplace table visualblocks wordcount linkchecker',
+    toolbar: ' blocks | bold italic | numlist bullist indent outdent | removeformat',
+  });
+</script>
+@endsection
+
 @section('body')
 
 <h1 class="mb-2 h4">Update Round</h1>
@@ -22,6 +33,16 @@
   <div class="mb-3">
     <label class="form-label">Name</label>
     <input name="name" type="text" class="form-control rounded" {{ old('name') }} value="{{ $round->name }}">
+  </div>
+  {{dd($round)}}
+
+  <div class="mb-3">
+    <label class="form-label">Quiz</label>
+    <select name="quizzes[]" class="form-control" multiple>
+      @foreach($quizes as $quiz)
+      <option value="{{ $quiz->id }}">{{ $quiz->name }}</option>
+      @endforeach
+    </select>
   </div>
 
   <div class="mb-3">
