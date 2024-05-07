@@ -35,7 +35,7 @@ class RoundsDataTable extends DataTable
      */
     public function query(Round $model): QueryBuilder
     {
-        return $model->newQuery();
+        return $model::with('quizzes')->orderBy('updated_at', 'desc')->newQuery();
     }
 
     /**
@@ -71,6 +71,9 @@ class RoundsDataTable extends DataTable
         return [
             Column::make('id'),
             Column::make('name'),
+            Column::make('quizzes')->title('Quizzes')->render('function() {
+                return data?.map(quiz => quiz.name).join(", ") || "Unknown";
+            }'),
             Column::make('created_at')->render('function() {
                 return new Date(data).toLocaleDateString();
             }'),

@@ -66,9 +66,18 @@ class QuizController extends Controller
     public function show()
     {
         // order by date 
-        $rounds = Round::orderBy('updated_at', 'desc')->get();
+        $quiz = Quiz::with('rounds')->orderBy('updated_at', 'desc')->where('status', 'active')->first();
+        if (!$quiz) {
+            return redirect()->route('home')->with('error', 'No active quiz found.');
+        }
+
+        $rounds = $quiz->rounds;
+        if (!$rounds) {
+            return redirect()->route('home')->with('error', 'No rounds found for the active quiz.');
+        }
         $data = [];
         foreach ($rounds as $index => $round) {
+            info($round);
             $no_of_questions = $round->type == 'rapid_fire' ? 20 : 8;
             // take random questions
             $questions = Question::where('round_id', $round->id)->inRandomOrder()->take($no_of_questions)->get();

@@ -29,7 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'laravelVersion' => Application::VERSION,
             'phpVersion' => PHP_VERSION,
         ]);
-    });
+    })->name('home');
     Route::get('/quiz', [QuizController::class, 'show'])->name('quiz');
 });
 

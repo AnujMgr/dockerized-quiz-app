@@ -70,7 +70,10 @@ class QuizDataDataTable extends DataTable
         return [
             Column::make('id'),
             Column::make('name'),
-            Column::make('description'),
+            // strip html tags
+            Column::make('description')->title('Description')->render('function() {
+                return data.replace(/<[^>]*>/g, "");
+            }'),
             Column::make('status')->render('function() {
                 return data == "active" ? `<span class="badge bg-primary">Active</span>` : `<span class="badge bg-success">Inactive</span>`;
             }'),

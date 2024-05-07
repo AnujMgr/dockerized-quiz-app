@@ -2,10 +2,14 @@ import { Head, Link, router } from '@inertiajs/react'
 import Guest from '@layouts/GuestLayout'
 import { useEffect, useLayoutEffect } from 'react';
 
-function Home() {
+function Home(props: any) {
   const logOut = () => {
     router.post('/logout')
   }
+  if (props?.errors) {
+  }
+  console.log(props)
+
   return (
     <>
       <Head title="Welcome" />
