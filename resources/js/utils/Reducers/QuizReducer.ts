@@ -124,7 +124,7 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
 }
 
 const handleModal = (state: GameStateT) => {
-  if (state.round === state.questionData.length) {
+  if (state.round === state.questionData.length && (state.current_question_index + 1) === state.total_question) {
     return 'gameOver'
   }
   if ((state.current_question_index + 1) === state.total_question) {

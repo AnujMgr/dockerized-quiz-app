@@ -9,10 +9,8 @@ function Options() {
 
   const handleAnswer = (answer: string) => {
     if (state.answer === answer) {
-      console.log('correct answer', answer);
       dispatch({ type: 'CORRECT_ANSWER', payload: answer });
     } else {
-      console.log('wrong answer', state.options.indexOf(answer));
       dispatch({ type: 'WRONG_ANSWER', payload: state.options.indexOf(answer) });
     }
   }

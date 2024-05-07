@@ -29,12 +29,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'laravelVersion' => Application::VERSION,
             'phpVersion' => PHP_VERSION,
         ]);
-    });
+    })->name('home');
     Route::get('/quiz', [QuizController::class, 'show'])->name('quiz');
 });
 
 Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'is_admin']], function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+
+    Route::get('/quizzes', [QuizController::class, 'questions'])->name('admin.quizzes');
+    Route::get('/quizzes/create', [QuizController::class, 'create'])->name('admin.quizzes.create');
+    Route::post('/quizzes', [QuizController::class, 'store'])->name('admin.quizzes.store');
+    Route::get('/quizzes/{quiz}', [QuizController::class, 'edit'])->name('admin.quizzes.edit');
+    Route::put('/quizzes/{quiz}', [QuizController::class, 'update'])->name('admin.quizzes.update');
+    Route::delete('/quizzes/{quiz}', [QuizController::class, 'destroy'])->name('admin.quizzes.destroy');
 
     Route::get('/questions', [QuestionController::class, 'questions'])->name('admin.questions');
     Route::get('/questions/create', [QuestionController::class, 'create'])->name('admin.questions.create');

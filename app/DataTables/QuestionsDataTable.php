@@ -55,7 +55,7 @@ class QuestionsDataTable extends DataTable
             ->columns($this->getColumns())
             ->minifiedAjax()
             ->dom('<"d-flex justify-content-between"Bf>rt<"d-flex justify-content-between" <"d-flex align-items-baseline text-xs gap-2" li>p>')
-            ->orderBy(1)
+            ->orderBy(4)
             ->selectStyleSingle()
             ->buttons([
                 Button::make('excel')->text('Add Question')->titleAttr('Add Question')->className('btn btn-primary')->action('function() {
@@ -75,6 +75,9 @@ class QuestionsDataTable extends DataTable
             Column::make('id'),
             Column::make('question'),
             Column::make('round.name'),
+            Column::make('updated_at')->title('Last Updated')->render('function() {
+                return new Date(data).toLocaleDateString();
+            }'),
             Column::make('id')->title('Action')->render('function() {
                 // show modal on click
                 return `

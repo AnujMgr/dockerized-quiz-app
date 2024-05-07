@@ -45,7 +45,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         setStarted(true);
         document.body.requestFullscreen();
     }, [data]);
-
+    
     return (
         <QuizContext.Provider value={{ ...state }}>
             <QuizDispatchContext.Provider value={dispatch}>

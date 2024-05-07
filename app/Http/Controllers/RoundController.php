@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\DataTables\RoundsDataTable;
+use App\Models\Quiz;
 use App\Models\Round;
 use Illuminate\Http\Request;
 
@@ -15,12 +16,14 @@ class RoundController extends Controller
 
     public function create()
     {
-        return view('backend.rounds.create');
+        $quizes = Quiz::all();
+        return view('backend.rounds.create', ['quizes' => $quizes]);
     }
 
     public function edit(Round $round)
     {
-        return view('backend.rounds.edit', ['round' => $round]);
+        $quizes = Quiz::all();
+        return view('backend.rounds.edit', ['round' => $round->load('quizzes'), 'quizes' => $quizes]);
     }
 
     public function store(Request $request)
@@ -29,9 +32,13 @@ class RoundController extends Controller
             'name' => 'required',
             'description' => 'required',
             'type' => 'required|string|in:rapid_fire,multiple_choice',
+            'quizzes' => 'required|array', // Change to accept an array of quiz IDs
+            'quizzes.*' => 'exists:quizzes,id', // Ensure each ID in the array exists in quizzes table
         ]);
 
-        Round::create($request->all());
+        $round = Round::create($request->all());
+
+        $round->quizzes()->attach($request->quizzes);
 
         return redirect()->route('admin.rounds')
             ->with('success', 'Round created successfully.');
@@ -43,9 +50,13 @@ class RoundController extends Controller
             'name' => 'required',
             'description' => 'required',
             'type' => 'required|string|in:rapid_fire,multiple_choice',
+            'quizzes' => 'required|array', // Change to accept an array of quiz IDs
+            'quizzes.*' => 'exists:quizzes,id', // Ensure each ID in the array exists in quizzes table
         ]);
         $data = $request->all();
         $round->update($data);
+
+        $round->quizzes()->sync($request->quizzes);
 
         return redirect()->route('admin.rounds')
             ->with('success', 'Round updated successfully.');

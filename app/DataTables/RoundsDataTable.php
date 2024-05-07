@@ -35,7 +35,7 @@ class RoundsDataTable extends DataTable
      */
     public function query(Round $model): QueryBuilder
     {
-        return $model->newQuery();
+        return $model::with('quizzes')->orderBy('updated_at', 'desc')->newQuery();
     }
 
     /**
@@ -51,7 +51,7 @@ class RoundsDataTable extends DataTable
             ->minifiedAjax()
             // ->dom('<"d-flex justify-content-between"lf>rtip')
             ->dom('<"d-flex justify-content-between"Bf>rt<"d-flex justify-content-between" <"d-flex align-items-baseline text-xs gap-2" li>p>')
-            ->orderBy(1)
+            ->orderBy(4)
             ->selectStyleSingle()
             ->buttons([
                 Button::make('excel')->text('Add Round')->titleAttr('Add Round')->className('btn btn-primary')->action('function() {
@@ -71,8 +71,8 @@ class RoundsDataTable extends DataTable
         return [
             Column::make('id'),
             Column::make('name'),
-            Column::make('type')->title('Type')->render('function() {
-                return data == "rapid_fire" ? "Rapid Fire" : "Multiple Choice";
+            Column::make('quizzes')->title('Quizzes')->render('function() {
+                return data?.map(quiz => quiz.name).join(", ") || "Unknown";
             }'),
             Column::make('created_at')->render('function() {
                 return new Date(data).toLocaleDateString();

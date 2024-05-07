@@ -1,10 +1,12 @@
 import { Fragment, useContext, useState } from 'react'
 import QuizContext from '../utils/Context/QuizContext';
+import { router } from '@inertiajs/react';
 
 function GameOver({ showStandings, setShowStandings }: { showStandings: boolean, setShowStandings: (show: boolean) => void }) {
   const state = useContext(QuizContext);
   const standing = Object.entries(state.score).sort((a, b) => b[1] - a[1])
-  // const [showStandings, setShowStandings] = useState(false)
+  const logOut = () => { router.post('/logout') }
+  
   return (
     <Fragment>
 
@@ -45,6 +47,15 @@ function GameOver({ showStandings, setShowStandings }: { showStandings: boolean,
                 }
               </div>
             </div>
+
+
+            <button onClick={() => window.location.reload()} className='mb-4 secondary-font text-3xl mx-auto bg-yellow-600 px-14 py-4 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-yellow-500 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
+              Play Again
+            </button>
+
+            <button onClick={logOut} className='!mb-8 secondary-font text-2xl mx-auto bg-indigo-850 px-10 py-4 flex items-center gap-3 rounded-xl bg-indigo-900 ring-1 ring-inset ring-indigo-800 focus:ring-2 focus:ring-inset '>
+              Quit
+            </button>
           </Fragment>
         }
 
