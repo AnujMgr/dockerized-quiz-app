@@ -15,10 +15,16 @@
   } 
 }
 
+.container {
+  width: 100%;
+  padding: 0 1rem;
+  max-width: 1280px
+}
+
   .bg-primary {
-    background-image: linear-gradient(#4f3d78b3 1px,transparent 1px),linear-gradient(90deg,#4f3d78b3 1px,transparent 1px);
-    background-size: 5rem 5rem;
-    background-color: #01214e;
+    /* background-image: linear-gradient(#4f3d78b3 1px,transparent 1px),linear-gradient(90deg,#4f3d78b3 1px,transparent 1px);
+    background-size: 5rem 5rem; */
+    background-color: #181b33;
   }
 
   .btn-primary {

@@ -1,13 +1,17 @@
 import React, { Fragment, useContext } from 'react'
-import QuizContext from 'resources/js/utils/Context/QuizContext'
+import QuizContext, { QuizDispatchContext } from 'resources/js/utils/Context/QuizContext'
 
 function Footer() {
   // { round_type, handlePassTurn, handleBack, canGoBack }: { round_type: string, handlePassTurn: () => void, handleBack: () => void, canGoBack: boolean }
   const state = useContext(QuizContext);
+  const dispatch = useContext(QuizDispatchContext);
 
   const handleBack = () => { }
 
-  const handlePassTurn = () => { }
+  const handlePassTurn = () => {
+    console.log('passing turn', state.passed_turn);
+    dispatch({ type: 'PASS_TURN' });
+  }
 
   return (
     <Fragment>

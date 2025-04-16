@@ -6,9 +6,6 @@ function Home(props: any) {
   const logOut = () => {
     router.post('/logout')
   }
-  if (props?.errors) {
-  }
-  console.log(props)
 
   return (
     <>

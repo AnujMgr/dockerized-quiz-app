@@ -10,3 +10,6 @@ export type ActionType =
 export const POINT = 10;
 export const PASSED_POINT = 5;
 export const RAPID_FIRE_POINT = 5;
+
+export const ROUND_TIME = 60;
+export const PASSED_TIME = [30, 20, 10];

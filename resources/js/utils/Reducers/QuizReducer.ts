@@ -39,6 +39,8 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
           turn: state.turn,
           point,
         },
+        passed_turn: 0,
+        prev_turn: state.turn,
         modal: {
           is_open: roundType == 'rapid_fire' ? state.current_question_index + 1 === state.total_question : true,
           type: handleModal(state)
@@ -54,10 +56,14 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
           is_correct: false,
           wrong_answer_index: action.payload,
         },
-        turn: roundType ? getRapidTurn(state) : state.turn,
+        prev_turn: state.turn,
+        resetKey: state.resetKey + 1,
+        passed_turn: state.passed_turn + 1,
+        time: roundType === 'rapid_fire' ? state.time : [30, 20, 10][state.passed_turn],
+        turn: roundType == 'rapid_fire' ? getRapidTurn(state) : getNextTurn(false, state),
         modal: {
-          is_open: state.wrong_answers.length == 3,
-          type: state.wrong_answers.length == 3 ? '' : 'revealAnswer'
+          is_open: state.wrong_answers.length == 3 || state.passed_turn == 3,
+          type: 'revealAnswer'
         }
       };
 
@@ -69,17 +75,30 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
         options: state.questionData[state.round - 1].questions[state.current_question_index].options,
         current_question_index: state.current_question_index + 1,
         can_go_back: state.current_question_index > 0,
-        time: state.passed_turn ? PASSED_POINT : POINT,
+        resetKey: state.resetKey + 1,
+        time: roundType === 'rapid_fire' ? state.time : 60,
         turn: getNextTurn(true, state),
         modal: {
           is_open: (state.current_question_index + 1) === state.total_question ? true : false,
           type: handleModal(state)
+        },
+        prev_turn: state.turn,
+        passed_turn: 0,
+        wrong_answers: [],
+        history: {
+          is_correct: false,
+          turn: '',
+          point: 0,
+          wrong_answer_index: 0,
+          passed_turn: 0,
         }
       };
 
     case 'NEXT_ROUND':
       return {
         ...state,
+        time: 60,
+        resetKey: 0,
         modal: {
           is_open: true,
           type: 'roundOver',
@@ -95,7 +114,7 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
         total_question: state.questionData[state.round - 1].total_questions,
         current_question_index: 0,
         can_go_back: false,
-        time: roundType ? RAPID_FIRE_POINT : state.passed_turn ? PASSED_POINT : POINT,
+        time: 60,
         turn: getNextTurn(true, state),
         history: {
           is_correct: false,
@@ -116,6 +135,40 @@ export default function quizReducer(state: GameStateT, action: ActionTypeT): Gam
         modal: {
           is_open: false,
           type: '',
+        }
+      }
+
+    case 'TIME_UP':
+      return {
+        ...state,
+        passed_turn: state.passed_turn + 1,
+        turn: getNextTurn(false, state),
+        history: {
+          ...state.history,
+          passed_turn: state.passed_turn + 1,
+        },
+        resetKey: state.resetKey + 1,
+        time: roundType === 'rapid_fire' ? state.time : [30, 20, 10][state.passed_turn],
+        modal: {
+          is_open: true,
+          type: 'timeUp'
+        }
+      }
+
+    case 'PASS_TURN':
+      return {
+        ...state,
+        passed_turn: state.passed_turn + 1,
+        turn: getNextTurn(false, state),
+        history: {
+          ...state.history,
+          passed_turn: state.passed_turn + 1,
+        },
+        resetKey: state.resetKey + 1,
+        time: roundType === 'rapid_fire' ? state.time : [30, 20, 10][state.passed_turn],
+        modal: {
+          is_open: state.passed_turn === 3,
+          type: 'revealAnswer'
         }
       }
     default:

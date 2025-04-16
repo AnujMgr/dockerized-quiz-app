@@ -5,12 +5,20 @@ function Header() {
   const state = useContext(QuizContext);
 
   return (
-    <section className='container mx-auto pt-4'>
-      <div className="grid grid-cols-3 text-white items-center pt-2">
+    <section className='container mx-auto'>
+      <div className="flex justify-between text-white items-center pt-2">
+
         <h3 className='uppercase font-semibold text-2xl'>{state.round_name}</h3>
+
         <img src="/images/logo.png" alt="logo" className='w-auto h-24 mx-auto object-contain' />
 
-        <div className='flex shadow-sm ml-auto'>
+        <div className='flex'>
+          <div className='border border-indigo-500 rounded-md px-4 py-1'>
+            QUESTION {(state.current_question_index + 1) + " / " + (state.total_question)}
+          </div>
+        </div>
+
+        {/* <div className='flex shadow-sm '>
           <div className={`border border-indigo-500 border-r-0 rounded-l-md px-4 flex items-center py-1 ${state.turn == 'A' ? 'active-turn' : ''}`}>
             A: {state.score.A}
           </div>
@@ -26,7 +34,7 @@ function Header() {
           <div className={`border border-indigo-500 rounded-r-md px-4 flex items-center py-1 ${state.turn == 'D' ? 'active-turn' : ''}`}>
             D: {state.score.D}
           </div>
-        </div>
+        </div> */}
       </div>
     </section>
   )
