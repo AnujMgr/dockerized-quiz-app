@@ -12,10 +12,10 @@ vendor/
 .gitignore
 
 # Ignore cache and compiled files
-bootstrap/cache/
-storage/framework/cache/
-storage/framework/sessions/
-storage/framework/views/
+# bootstrap/cache/
+# storage/framework/cache/
+# storage/framework/sessions/
+# storage/framework/views/
 
 # Ignore build directories and temp files for frontend (node)
 # public/build/

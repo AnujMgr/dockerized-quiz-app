@@ -27,9 +27,9 @@ services:
     tty: true
     expose:
       - "9000"
-    volumes:
-      - .:/var/www/app:delegated
-      - vendor:/var/www/app/vendor
+    # volumes:
+    #   - .:/var/www/app:delegated
+    #   - vendor:/var/www/app/vendor
     networks:
       - laravel
 
@@ -41,14 +41,14 @@ services:
     tty: true
     depends_on:
       - php
-    working_dir: /var/www/app
-    volumes:
-      - .:/var/www/app:delegated
-      - node_modules:/var/www/app/node_modules
-    command: ["sh", "-c", "npm install && npm run build"]
+    # working_dir: /var/www/app
+    # volumes:
+    #   - .:/var/www/app:delegated
+    #   - node_modules:/var/www/app/node_modules
+    command: ["true"]
     networks:
       - laravel
 
-volumes:
-  node_modules:
-  vendor:
+# volumes:
+#   node_modules:
+#   vendor:

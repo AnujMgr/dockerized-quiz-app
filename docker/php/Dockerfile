@@ -49,7 +49,7 @@ RUN mkdir -p bootstrap/cache storage/framework/{sessions,views,cache} \
   && chmod -R 775 bootstrap/cache
 
 # Install PHP dependencies (separate step for better caching)
-RUN composer install --no-dev --optimize-autoloader
+RUN composer install --optimize-autoloader
 
 # Set the default command to run php-fpm
 CMD ["php-fpm"]
