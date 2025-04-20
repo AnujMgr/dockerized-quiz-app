@@ -43,6 +43,10 @@ services:
     working_dir: /var/www/app
     volumes:
       - .:/var/www/app:delegated
-    command: ["npm", "run", "build"]  # Run build only
+      - node_modules:/var/www/app/node_modules
+    command: ["sh", "-c", "npm install && npm run build"]
     networks:
       - laravel
+
+volumes:
+  node_modules:
