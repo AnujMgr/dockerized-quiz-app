@@ -21,39 +21,21 @@ services:
   php:
     build:
       context: .
-      dockerfile: docker/php/Dockerfile.prod
+      dockerfile: docker/php/Dockerfile
     container_name: php
     restart: unless-stopped
     tty: true
-    depends_on:
-      - db
     expose:
       - "9000"
     volumes:
       - .:/var/www/app:delegated
     networks:
       - laravel
-  
-  db:
-    image: mysql:8.0
-    container_name: db
-    restart: unless-stopped
-    ports:
-      - "3306:3306"
-    environment:
-      MYSQL_DATABASE: laravel
-      MYSQL_ROOT_PASSWORD: secret
-      SERVICE_TAGS: dev
-      SERVICE_NAME: mysql
-    volumes:
-      - .:/var/lib/mysql
-    networks:
-      - laravel
 
   node:
     build:
       context: .
-      dockerfile: docker/node/Dockerfile.prod
+      dockerfile: docker/node/Dockerfile
     container_name: node
     restart: unless-stopped
     tty: true

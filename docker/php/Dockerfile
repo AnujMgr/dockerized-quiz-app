@@ -1,51 +1,55 @@
 # use PHP 8.2
 FROM php:8.2-fpm
 
-# Install Additional System Dependencies
+# Disable BuildKit metadata collection to prevent Git warnings
+ARG BUILDKIT_SBOM_SCAN_CONTEXT=false
+
+# Install system dependencies in a single RUN command to reduce layers
 RUN apt-get update && apt-get install -y \
   libzip-dev \
-  zip
-
-# Clear cache
-RUN apt-get update && apt-get install -y \
+  zip \
+  unzip \
   libfreetype-dev \
   libjpeg62-turbo-dev \
   libpng-dev \
+  libwebp-dev \
   zlib1g-dev \
-  libzip-dev \
-  unzip \
-  && docker-php-ext-configure gd --with-freetype --with-jpeg \
-  && docker-php-ext-install -j$(nproc) gd \
-  && docker-php-ext-install zip
-  
-# Clear cache
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+  libonig-dev \
+  libxml2-dev \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
 
-# Set the working directory
-WORKDIR /var/www/app
-# RUN mkdir /var/www/app/bootstrap/cache
+# Configure and install PHP extensions
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+  && docker-php-ext-install -j$(nproc) \
+  pdo \
+  pdo_mysql \
+  mysqli \
+  mbstring \
+  exif \
+  pcntl \
+  bcmath \
+  gd \
+  zip \
+  opcache
 
-# Set permissions
-# RUN chown www-data:www-data /var/www/app/bootstrap/cache
-
-# install composer
+# Install Composer
 COPY --from=composer:2.6.5 /usr/bin/composer /usr/local/bin/composer
 
-# copy composer.json to workdir & install dependencies
-COPY composer.json ./
-RUN composer install
+# Set working directory
+WORKDIR /var/www/app
 
-RUN useradd -u $uid -ms /bin/bash -g www-data $user
+# Copy application files
+COPY . .
 
-COPY . /var/www/app
+# Create and set permissions for Laravel directories
+RUN mkdir -p bootstrap/cache storage/framework/{sessions,views,cache} \
+  && chown -R www-data:www-data /var/www/app \
+  && chmod -R 775 storage \
+  && chmod -R 775 bootstrap/cache
 
-COPY --chown=$user:www-data . /var/www
-
-USER $user
-
-# RUN chown -R www-data:www-data /var/www/app/storage
-# RUN chmod -R 775 /var/www/app/storage
-# RUN chown www-data:www-data /var/www/app/public
+# Install PHP dependencies (separate step for better caching)
+RUN composer install --no-dev --optimize-autoloader
 
 # Set the default command to run php-fpm
 CMD ["php-fpm"]

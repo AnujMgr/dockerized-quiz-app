@@ -24,9 +24,6 @@ services:
 
   php:
     build:
-      args:
-        user: quiz_master
-        uid: 1000
       context: .
       dockerfile: docker/php/Dockerfile.dev
     container_name: php
