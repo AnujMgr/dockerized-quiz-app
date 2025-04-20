@@ -1,10 +1,11 @@
 import Confetti from 'react-confetti'
 import { Head } from '@inertiajs/react';
-import { useEffect, useReducer, useState } from 'react';
+import { Fragment, useEffect, useReducer, useState } from 'react';
 import { FullScreen, useFullScreenHandle } from "react-full-screen";
 
 import Modal from '@components/Modal';
 import Guest from '@layouts/GuestLayout';
+import { POINT } from '../types/constants';
 import Footer from '@components/Quiz/Footer';
 import Header from '@components/Quiz/Header';
 import RoundOver from '@components/RoundOver';
@@ -17,8 +18,6 @@ import QuizContext, { QuizDispatchContext } from '../utils/Context/QuizContext';
 import GameOver from '@components/GameOver';
 import TimeUp from '@components/TimeUp';
 import Timer from '@components/Quiz/Timer';
-import Standing from '@components/Standing';
-import ShowAnswer from '@components/ShowAnswer';
 // import { initialGameState } from '../utils/Actions/Actions';
 
 export default function Quiz({ data }: { data: QuestionT[] }) {
@@ -47,8 +46,6 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
         document.body.requestFullscreen();
     }, [data]);
 
-    console.log(state);
-
     return (
         <QuizContext.Provider value={{ ...state }}>
             <QuizDispatchContext.Provider value={dispatch}>
@@ -56,33 +53,27 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     <Head title="Quiz" />
 
                     {started &&
-                        <div className='container mx-auto'>
-                            <div className='grid min-h-screen grid-cols-12 gap-4'>
-                                <div className="col-span-10">
-                                    <Header />
+                        <Fragment>
+                            <Header />
 
-                                    <section className='mx-auto mb-4'>
-                                        <div className='my-6'>
-                                            <Question />
+                            <section className='container mx-auto mb-4'>
+                                <div className='shadow-lg text-white bg-[#041328] mt-6 p-4 rounded-lg'>
+                                    <div className="flex justify-between">
+                                        <Question />
 
-                                            <Options />
+                                        <div className='min-w-[16rem] flex items-center justify-center self-start'>
+                                            <Timer />
                                         </div>
-                                    </section>
-
-                                    <section className='flex justify-between pb-4 mx-auto'>
-                                        <Footer />
-                                    </section>
-                                </div>
-
-                                <div className="col-span-2 py-8">
-                                    <div className='flex items-center self-start justify-center'>
-                                        <Timer />
                                     </div>
 
-                                    <Standing />
+                                    <Options />
                                 </div>
-                            </div>
-                        </div>
+                            </section>
+
+                            <section className='container mx-auto flex justify-between pb-4'>
+                                <Footer />
+                            </section>
+                        </Fragment>
                     }
 
                     {
@@ -96,7 +87,7 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                     }
 
                     <Modal show={state.modal.is_open}>
-                        <section className='container max-w-3xl mx-auto'>
+                        <section className='container mx-auto max-w-3xl'>
                             {state.modal.type == 'correct' && <AnswerResult />}
 
                             {state.modal.type == 'roundOver' && <RoundOver />}
@@ -104,12 +95,10 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                             {state.modal.type == 'gameOver' && <GameOver setShowStandings={setShowStandings} showStandings={showStandings} />}
 
                             {state.modal.type == 'timeUp' && <TimeUp />}
-
-                            {state.modal.type == 'revealAnswer' && <ShowAnswer />}
                         </section>
                     </Modal>
                     {/* <Modal show={modal.open}>
-                    <section className='container max-w-3xl mx-auto'>
+                    <section className='container mx-auto max-w-3xl'>
                         {modal.answer && <AnswerResult totalQuestions={getTotalQuestions()} gameState={gameState} handleNext={handleNext} />}
                         {modal.time_up && <TimeUp handleNextQuestion={handleNext} />}
                         {modal.round_over && <RoundOver gameState={gameState} handleNextRound={handleNextRound} />}
@@ -120,12 +109,12 @@ export default function Quiz({ data }: { data: QuestionT[] }) {
                         {modal.next_rapid_round &&
                             <div className='shadow-lg text-white bg-[#041328] px-8 py-12 rounded-lg'>
                                 {
-                                    gameState.current_question !== 20 && <p className='mb-6 text-lg text-center secondary-font'>
+                                    gameState.current_question !== 20 && <p className='text-center secondary-font text-lg mb-6'>
                                         Next Turn : {getNextTurn()}
                                     </p>
                                 }
                                 {
-                                    <button onClick={() => handleNext()} className='flex items-center gap-3 py-4 mx-auto text-3xl secondary-font bg-indigo-950 px-14 rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
+                                    <button onClick={() => handleNext()} className='secondary-font text-3xl mx-auto bg-indigo-950 px-14 py-4 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>
                                         Next
                                     </button>
                                 }
