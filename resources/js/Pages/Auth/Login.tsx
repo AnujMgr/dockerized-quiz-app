@@ -33,7 +33,7 @@ function Login({ status, canResetPassword }: any) {
 
     return (
         <section className='flex h-screen w-full justify-center items-center'>
-            <Head title="Log in" />
+            <Head title="Log ins" />
             <div className='max-w-2xl shadow-sm border p-4 rounded'>
                 <h3 className='text-2xl font-semibold mb-4'>Log in</h3>
                 {status && <div className="mb-4 font-medium text-sm text-green-600">{status}</div>}

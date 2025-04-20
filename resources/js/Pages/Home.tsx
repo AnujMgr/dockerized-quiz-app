@@ -10,10 +10,10 @@ function Home() {
     <>
       <Head title="Welcome" />
 
-      <div className='flex justify-between text-white items-center min-h-screen'>
-        <section className='container mx-auto max-w-3xl'>
+      <div className='flex items-center justify-between min-h-screen text-white'>
+        <section className='container max-w-3xl mx-auto'>
           <div className='shadow-lg text-white bg-[#041328] my-6 py-8 rounded-lg'>
-            <h2 className='text-center text-5xl secondary-font mb-8 py-8'>Quiz</h2>
+            <h2 className='py-8 mb-8 text-5xl text-center secondary-font'>Qui</h2>
 
             <Link href={route('quiz')}>
               <button className='!mb-8 secondary-font text-3xl mx-auto bg-indigo-950 px-14 py-8 flex items-center gap-3 rounded-xl ring-1 ring-inset ring-indigo-600 focus:ring-2 focus:ring-inset focus:ring-yellow-500 focus:bg-yellow-600'>

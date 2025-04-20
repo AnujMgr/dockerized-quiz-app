@@ -4,6 +4,13 @@ import react from '@vitejs/plugin-react';
 import viteTsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
+    server: {
+        hmr: {
+            host: "0.0.0.0",
+        },
+        port: 3000,
+        host: true,
+    },
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx', 'resources/js/app.js'],
