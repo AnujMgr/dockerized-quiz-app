@@ -33,9 +33,9 @@ deploy:
 
         docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
 
-        docker-compose -f docker-compose.prod.yaml pull
-        docker-compose -f docker-compose.prod.yaml down
-        docker-compose -f docker-compose.prod.yaml up -d --build
+        docker-compose pull
+        docker-compose down
+        docker-compose up -d --build
 
         docker exec -it php php artisan migrate --force
       EOF
