@@ -29,14 +29,21 @@ deploy:
   script:
     - |
       ssh -i /tmp/key -o StrictHostKeyChecking=no -o ConnectTimeout=20 $EC2_USER@$EC2_HOST << 'EOF'
+        
+        cd /home/$EC2_USER/app
 
-        echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+        # Docker login with proper variable passing
+        echo "$CI_REGISTRY_PASSWORD" | docker login \
+          -u "$CI_REGISTRY_USER" \
+          --password-stdin \
+          "$CI_REGISTRY"
 
         docker-compose -f docker-compose.prod.yaml pull
         docker-compose -f docker-compose.prod.yaml down
         docker-compose -f docker-compose.prod.yaml up -d --build
+        
         sleep 10  # Wait for containers to initialize
-        docker exec -it php php artisan migrate --force
+        docker-compose exec php php artisan migrate --force
       EOF
     - rm -f /tmp/key  # Cleanup the key
   only:
