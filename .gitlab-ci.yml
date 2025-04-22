@@ -29,11 +29,6 @@ deploy:
   script:
     - |
       ssh -i /tmp/key -o StrictHostKeyChecking=no -o ConnectTimeout=20 $EC2_USER@$EC2_HOST << 'EOF'
-        cd /app
-        ls -la  # Debug: Check if files exist
-
-        echo "Changed directory to:"
-        pwd
 
         echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
 
