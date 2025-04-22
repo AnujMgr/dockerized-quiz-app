@@ -32,6 +32,9 @@ deploy:
         
         cd /home/$EC2_USER/app
 
+        echo "CI_PROJECT_PATH=$CI_PROJECT_PATH" > .env
+        echo "TAG=$CI_COMMIT_SHORT_SHA" >> .env
+
         # Docker login with proper variable passing
         echo "$CI_REGISTRY_PASSWORD" | docker login \
           -u "$CI_REGISTRY_USER" \
