@@ -50,8 +50,17 @@ deploy:
         docker-compose -f docker-compose.prod.yaml pull
         docker-compose -f docker-compose.prod.yaml down
         docker-compose -f docker-compose.prod.yaml up -d --build
+
+         # Wait for PHP to be fully ready
+        timeout 60 bash -c 'until docker inspect --format "{{.State.Health.Status}}" php | grep healthy; do sleep 5; done' || true
         
-        sleep 10  # Wait for containers to initialize
+        # Check PHP container logs if not healthy
+        if ! docker inspect --format "{{.State.Health.Status}}" php | grep -q healthy; then
+          echo "PHP container failed to start. Logs:"
+          docker logs php
+          exit 1
+        fi
+        
         docker-compose exec php php artisan migrate --force
       EOF
     - rm -f /tmp/key  # Cleanup the key
