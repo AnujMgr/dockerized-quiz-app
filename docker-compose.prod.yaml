@@ -36,7 +36,7 @@ services:
     container_name: php
     restart: unless-stopped
     env_file:
-      - .env
+      - ../.env
     volumes:
       - ./storage:/var/www/app/storage
       - ./bootstrap/cache:/var/www/app/bootstrap/cache
