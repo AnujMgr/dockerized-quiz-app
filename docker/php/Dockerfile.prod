@@ -1,5 +1,20 @@
-# use PHP 8.2
-FROM php:8.2-fpm
+# Stage 1: Node.js build stage
+FROM node:20 AS node-builder
+
+WORKDIR /var/www/app
+
+# Copy package files and install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy the rest of the application code
+COPY . .
+
+# Build assets
+RUN npm run build
+
+# Stage 2: PHP stage
+FROM php:8.2-fpm AS php-app
 
 # Disable BuildKit metadata collection to prevent Git warnings
 ARG BUILDKIT_SBOM_SCAN_CONTEXT=false
@@ -39,17 +54,29 @@ COPY --from=composer:2.6.5 /usr/bin/composer /usr/local/bin/composer
 # Set working directory
 WORKDIR /var/www/app
 
+# Copy composer files first for better caching
+COPY composer.json composer.lock* ./
+
+# Install PHP dependencies
+RUN composer install --no-scripts --no-autoloader
+
 # Copy application files
 COPY . .
+
+# Copy built assets from Node.js stage
+COPY --from=node-builder /var/www/app/public/build /var/www/app/public/build
+# If you have other asset directories, copy them as well
+# Example: COPY --from=node-builder /var/www/app/public/js /var/www/app/public/js
+# Example: COPY --from=node-builder /var/www/app/public/css /var/www/app/public/css
+
+# Run post-install scripts and generate optimized autoloader
+RUN composer dump-autoload --optimize
 
 # Create and set permissions for Laravel directories
 RUN mkdir -p bootstrap/cache storage/framework/{sessions,views,cache} \
   && chown -R www-data:www-data /var/www/app \
   && chmod -R 775 storage \
   && chmod -R 775 bootstrap/cache
-
-# Install PHP dependencies (separate step for better caching)
-RUN composer install --optimize-autoloader
 
 # Set the default command to run php-fpm
 CMD ["php-fpm"]

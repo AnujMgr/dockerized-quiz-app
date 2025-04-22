@@ -11,5 +11,3 @@ COPY . .
 
 # Run the build
 RUN npm run build
-
-CMD ["npm", "run", "dev", "build"]
