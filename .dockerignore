@@ -1,0 +1,38 @@
+# Ignore the node_modules directory (it's rebuilt inside the container)
+node_modules/
+
+# Ignore vendor directory (also rebuilt by composer install inside the container)
+vendor/
+
+# Ignore .env files for sensitive configurations (create .env.example instead)
+# .env
+
+# Ignore .git directory and git-related files
+.git
+.gitignore
+
+# Ignore cache and compiled files
+# bootstrap/cache/
+# storage/framework/cache/
+# storage/framework/sessions/
+# storage/framework/views/
+
+# Ignore build directories and temp files for frontend (node)
+# public/build/
+# public/css/
+# public/js/
+
+# Ignore IDE specific files (e.g., VSCode, PHPStorm, etc.)
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Ignore backup files and system files
+*.bak
+*.swp
+.DS_Store
+
+# Ignore Docker files related to the local environment
+docker-compose.override.yml
+docker-compose.local.yml

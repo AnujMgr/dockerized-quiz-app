@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Gasoek+One&family=Poppins:wght@400;500&display=swap');
+ 
+@import "datatables.net-bs5/css/dataTables.bootstrap5.min.css";
+@import "datatables.net-buttons-bs5/css/buttons.bootstrap5.min.css";
+@import 'datatables.net-select-bs5/css/select.bootstrap5.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    min-height: 100vh !important;
+    font-family: 'Poppins', sans-serif !important;
+  } 
+}
+
+  .bg-primary {
+    background-image: linear-gradient(#4f3d78b3 1px,transparent 1px),linear-gradient(90deg,#4f3d78b3 1px,transparent 1px);
+    background-size: 5rem 5rem;
+    background-color: #01214e;
+  }
+
+  .btn-primary {
+    background-color: #0d6efd !important;
+  }
+
+  .btn-danger {
+    background-color: #dc3545 !important;
+  }
+
+  .secondary-font {
+    font-family: 'Gasoek One', sans-serif;
+  }
+
+  .wrapper {
+    @apply container mx-auto;
+  }
+
+  .active-turn {
+    @apply bg-yellow-700 text-white border-yellow-700 
+  }
+
+  canvas {
+    z-index: 999 !important;
+  }
+
+  ol {
+    @apply list-disc list-inside;
+    
+  }
+  ol > li {
+    @apply ml-4;
+  }
+
+  .fade-in {
+    animation: fadeIn 0.5s;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
