@@ -31,6 +31,9 @@ deploy:
       ssh -i /tmp/key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
         cd /app
 
+        echo "Changed directory to:"
+        pwd
+
         docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
 
         docker-compose -f docker-compose.prod.yaml pull
