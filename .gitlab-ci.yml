@@ -32,6 +32,15 @@ deploy:
         
         cd /home/$EC2_USER/app
 
+        # Clean up any existing containers
+        docker-compose -f docker-compose.prod.yaml down --remove-orphans
+
+        # Remove any lingering containers that might conflict
+        docker rm -f nginx php nginx-proxy letsencrypt 2>/dev/null || true
+
+        echo "CI_PROJECT_PATH=$CI_PROJECT_PATH" > .env
+        echo "TAG=$CI_COMMIT_SHORT_SHA" >> .env
+
         # Docker login with proper variable passing
         echo "$CI_REGISTRY_PASSWORD" | docker login \
           -u "$CI_REGISTRY_USER" \
@@ -41,9 +50,18 @@ deploy:
         docker-compose -f docker-compose.prod.yaml pull
         docker-compose -f docker-compose.prod.yaml down
         docker-compose -f docker-compose.prod.yaml up -d --build
+
+         # Wait for PHP to be fully ready
+        timeout 60 bash -c 'until docker inspect --format "{{.State.Health.Status}}" php | grep healthy; do sleep 5; done' || true
         
-        sleep 10  # Wait for containers to initialize
-        docker-compose exec php php artisan migrate --force
+        # Check PHP container logs if not healthy
+        if ! docker inspect --format "{{.State.Health.Status}}" php | grep -q healthy; then
+          echo "PHP container failed to start. Logs:"
+          docker logs php
+          exit 1
+        fi
+        
+        docker-compose run --rm php php artisan migrate --force
       EOF
     - rm -f /tmp/key  # Cleanup the key
   only:
