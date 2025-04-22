@@ -2,6 +2,9 @@ networks:
   laravel:
     driver: bridge
 
+volumes:
+  app-data:
+
 services:
   php:
     image: registry.gitlab.com/$CI_PROJECT_PATH/app:${TAG:-latest}
@@ -10,8 +13,7 @@ services:
     env_file:
       - ../.env
     volumes:
-      - ./storage:/var/www/app/storage
-      - ./bootstrap/cache:/var/www/app/bootstrap/cache
+      - app-data:/var/www/app
     expose:
       - "9000"
     networks:
@@ -30,7 +32,7 @@ services:
       - "7000:80"
     volumes:
       - ./nginx/prod.conf:/etc/nginx/conf.d/default.conf
-      - .:/var/www/app:delegated
+      - app-data:/var/www/app:ro
     depends_on:
       php:
         condition: service_healthy
