@@ -61,7 +61,7 @@ deploy:
           exit 1
         fi
         
-        docker-compose exec php php artisan migrate --force
+        docker-compose run --rm php php artisan migrate --force
       EOF
     - rm -f /tmp/key  # Cleanup the key
   only:
