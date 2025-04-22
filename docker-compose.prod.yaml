@@ -46,7 +46,7 @@ services:
   php:
     build:
       context: .
-      dockerfile: Dockerfile.prod
+      dockerfile: docker/php/Dockerfile.prod
     container_name: php
     restart: unless-stopped
     tty: true
