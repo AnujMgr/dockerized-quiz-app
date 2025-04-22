@@ -28,20 +28,22 @@ deploy:
     - echo "$EC2_KEY" > /tmp/key && chmod 600 /tmp/key
   script:
     - |
-      ssh -i /tmp/key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
+        ssh -i /tmp/key -o StrictHostKeyChecking=no $EC2_USER@$EC2_HOST << 'EOF'
         cd /app
+        ls -la  # Debug: Check if files exist
 
         echo "Changed directory to:"
         pwd
 
-        docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+        echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
 
         docker-compose -f docker-compose.prod.yaml pull
         docker-compose -f docker-compose.prod.yaml down
         docker-compose -f docker-compose.prod.yaml up -d --build
-
+        sleep 10  # Wait for containers to initialize
         docker exec -it php php artisan migrate --force
       EOF
+    - rm -f /tmp/key  # Cleanup the key
   only:
     - main
   
