@@ -38,32 +38,43 @@ deploy:
         # Remove any lingering containers that might conflict
         docker rm -f nginx php nginx-proxy letsencrypt 2>/dev/null || true
 
+        # Print .env contents to verify it's being created properly
         echo "CI_PROJECT_PATH=$CI_PROJECT_PATH" > .env
         echo "TAG=$CI_COMMIT_SHORT_SHA" >> .env
-
+        cat .env  # Debugging: Check contents of .env file
+        
         # Docker login with proper variable passing
         echo "$CI_REGISTRY_PASSWORD" | docker login \
           -u "$CI_REGISTRY_USER" \
           --password-stdin \
           "$CI_REGISTRY"
 
+        # Pull the latest Docker images
         docker-compose -f docker-compose.prod.yaml pull
-        docker-compose -f docker-compose.prod.yaml down
-        docker-compose -f docker-compose.prod.yaml up -d --build
 
-         # Wait for PHP to be fully ready
+        # Bring down any previous containers (if necessary)
+        docker-compose -f docker-compose.prod.yaml down
+
+        # Start up the containers (with build)
+        docker-compose -f docker-compose.prod.yaml up -d --build
+        
+        # Wait for PHP container to be healthy
         timeout 60 bash -c 'until docker inspect --format "{{.State.Health.Status}}" php | grep healthy; do sleep 5; done' || true
         
-        # Check PHP container logs if not healthy
+        # Check PHP container logs if it's not healthy
         if ! docker inspect --format "{{.State.Health.Status}}" php | grep -q healthy; then
           echo "PHP container failed to start. Logs:"
           docker logs php
           exit 1
         fi
         
+        # Check Nginx container logs
+        echo "Checking Nginx logs..."
+        docker logs nginx
+        
+        # Run migrations on PHP container
         docker-compose run --rm php php artisan migrate --force
       EOF
     - rm -f /tmp/key  # Cleanup the key
   only:
     - main
-  
