@@ -32,6 +32,12 @@ deploy:
         
         cd /home/$EC2_USER/app
 
+        # Clean up any existing containers
+        docker-compose -f docker-compose.prod.yaml down --remove-orphans
+
+        # Remove any lingering containers that might conflict
+        docker rm -f nginx php nginx-proxy letsencrypt 2>/dev/null || true
+
         echo "CI_PROJECT_PATH=$CI_PROJECT_PATH" > .env
         echo "TAG=$CI_COMMIT_SHORT_SHA" >> .env
 
