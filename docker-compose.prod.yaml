@@ -23,6 +23,7 @@ services:
       - NGINX_PROXY_CONTAINER=nginx-proxy
     networks:
       - laravel
+
   nginx:
     image: nginx:alpine
     container_name: nginx
@@ -45,27 +46,15 @@ services:
   php:
     build:
       context: .
-      dockerfile: docker/php/Dockerfile.prod
+      dockerfile: Dockerfile # Point to your new multi-stage Dockerfile
     container_name: php
     restart: unless-stopped
     tty: true
     env_file:
       - .env
     volumes:
-       - ./storage:/var/www/app/storage
+      - ./storage:/var/www/app/storage
     expose:
       - "9000"
-    networks:
-      - laravel
-
-  node:
-    build:
-      context: .
-      dockerfile: docker/node/Dockerfile.prod
-    container_name: node
-    tty: true
-    depends_on:
-      - php
-    command: [ "true" ]
     networks:
       - laravel
