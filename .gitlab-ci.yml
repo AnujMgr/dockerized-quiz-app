@@ -13,13 +13,12 @@ build:
   before_script:
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
+    - echo "Building $IMAGE_NAME:$CI_COMMIT_SHORT_SHA"
     - docker build -t $IMAGE_NAME:$CI_COMMIT_SHORT_SHA -t $IMAGE_NAME:latest .
     - docker push $IMAGE_NAME:$CI_COMMIT_SHORT_SHA
     - docker push $IMAGE_NAME:latest
   only:
     - main
-  tags:
-    - docker
 
 deploy:
   stage: deploy
@@ -42,5 +41,3 @@ deploy:
       EOF
   only:
     - main
-  tags:
-    - deploy
