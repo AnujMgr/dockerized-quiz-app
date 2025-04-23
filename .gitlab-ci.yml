@@ -38,7 +38,13 @@ deploy:
         # Remove any lingering containers that might conflict
         docker rm -f nginx php nginx-proxy letsencrypt 2>/dev/null || true
 
-        echo "CI_PROJECT_PATH=$CI_PROJECT_PATH" > .env
+        # Remove old TAG/CI_PROJECT_PATH lines first
+        sed -i '/^TAG=/d' .env
+        sed -i '/^CI_PROJECT_PATH=/d' .env
+
+        # Then append fresh ones
+        echo "" >> .env
+        echo "CI_PROJECT_PATH=$CI_PROJECT_PATH" >> .env
         echo "TAG=$CI_COMMIT_SHORT_SHA" >> .env
 
         # Docker login with proper variable passing
@@ -51,7 +57,7 @@ deploy:
         docker-compose -f docker-compose.prod.yaml down
         docker-compose -f docker-compose.prod.yaml up -d --build
 
-         # Wait for PHP to be fully ready
+        # Wait for PHP to be fully ready
         timeout 60 bash -c 'until docker inspect --format "{{.State.Health.Status}}" php | grep healthy; do sleep 5; done' || true
         
         # Check PHP container logs if not healthy
@@ -61,7 +67,7 @@ deploy:
           exit 1
         fi
         
-        docker-compose run --rm php php artisan migrate --force
+        docker-compose -f docker-compose.prod.yaml run --rm php php artisan migrate --force
       EOF
     - rm -f /tmp/key  # Cleanup the key
   only:
